@@ -355,18 +355,6 @@
 		"src/settings/declarative.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
-		"src/types/settings-mobile.ts": {
-			"@typescript-eslint/consistent-type-assertions": 3,
-			"@typescript-eslint/no-explicit-any": 1,
-			"@typescript-eslint/no-unnecessary-condition": 2,
-			"@typescript-eslint/no-unsafe-member-access": 2
-		},
-		"src/types/settings.ts": {
-			"@typescript-eslint/consistent-type-assertions": 3,
-			"@typescript-eslint/no-explicit-any": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1,
-			"@typescript-eslint/no-unsafe-member-access": 2
-		},
 		"src/utils/dataview.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},

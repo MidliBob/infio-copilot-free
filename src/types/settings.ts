@@ -361,8 +361,8 @@ const MIGRATIONS: Migration[] = [
 			newData.version = 0.5
 			
 			// Handle max_tokens minimum value increase from 800 to 4096
-			if (newData.modelOptions && typeof newData.modelOptions === 'object') {
-				const modelOptions = newData.modelOptions as Record<string, any>
+			if (isRecordObject(newData.modelOptions)) {
+				const modelOptions = newData.modelOptions
 				if (typeof modelOptions.max_tokens === 'number' && modelOptions.max_tokens < MIN_MAX_TOKENS) {
 					logger.debug(`Updating max_tokens from ${String(modelOptions.max_tokens)} to ${String(MIN_MAX_TOKENS)} due to minimum value change`)
 					modelOptions.max_tokens = MIN_MAX_TOKENS
@@ -412,7 +412,8 @@ const MIGRATIONS: Migration[] = [
 			for (const key of ['collectedChatModels', 'collectedInsightModels', 'collectedApplyModels', 'collectedEmbeddingModels']) {
 				const list = newData[key]
 				if (Array.isArray(list)) {
-					newData[key] = list.filter((m) => !(m && typeof m === 'object' && 'provider' in m && m.provider === 'Infio'))
+					const entries: unknown[] = list
+					newData[key] = entries.filter((m) => !(isRecordObject(m) && m.provider === 'Infio'))
 				}
 			}
 
@@ -508,7 +509,8 @@ const MIGRATIONS: Migration[] = [
 			for (const key of ['collectedChatModels', 'collectedInsightModels', 'collectedApplyModels', 'collectedEmbeddingModels']) {
 				const list = newData[key]
 				if (Array.isArray(list)) {
-					newData[key] = list.filter((m) => !(m && typeof m === 'object' && 'provider' in m && removedProviders.some((name) => name === m.provider)))
+					const entries: unknown[] = list
+					newData[key] = entries.filter((m) => !(isRecordObject(m) && removedProviders.some((name) => name === m.provider)))
 				}
 			}
 
@@ -576,7 +578,9 @@ function migrateSettings(
 
 	for (const migration of MIGRATIONS) {
 		// re-read after every step so migrations chain (0.4 -> 0.5 -> 0.6)
-		const currentVersion = (currentData.version as number) ?? 0
+		// Settings written before the version field existed migrate from 0;
+		// anything that is not a number is treated the same way.
+		const currentVersion = typeof currentData.version === 'number' ? currentData.version : 0
 		if (
 			currentVersion >= migration.fromVersion &&
 			currentVersion < migration.toVersion &&
@@ -594,7 +598,7 @@ function migrateSettings(
 
 export function parseInfioSettings(data: unknown): InfioSettings {
 	try {
-		const migratedData = migrateSettings(data as Record<string, unknown>)
+		const migratedData = migrateSettings(isRecordObject(data) ? data : {})
 		return InfioSettingsSchema.parse(migratedData)
 	} catch (error) {
 		logger.error("Failed to parse settings with migrated data, using default settings instead: ", error);

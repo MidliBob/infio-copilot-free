@@ -967,3 +967,16 @@ describe('DEFAULT_SETTINGS as the parseInfioSettings fallback', () => {
 		expect(result.autocompleteEnabled).toBe(true)
 	})
 })
+
+describe('version coercion during migration', () => {
+	// The version field is read as unknown JSON: only a number selects the
+	// migration range; anything else is treated like a pre-version settings file
+	// (0), so the 0.4 -> 1.0 chain still runs instead of being skipped.
+	it('treats a non-numeric version like a missing one', () => {
+		const garbage = parseInfioSettings({ version: 'not-a-number' })
+		const missing = parseInfioSettings({})
+
+		expect(garbage).toEqual(missing)
+		expect(loggerMock.error).toHaveBeenCalled()
+	})
+})
