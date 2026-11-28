@@ -10,5 +10,6 @@ export type ToolArgs = {
 	diffStrategy?: DiffStrategy
 	browserViewportSize?: string
 	mcpHub?: McpHub
-	toolOptions?: any
+	// DiffStrategy.getToolDescription reads string-valued options only.
+	toolOptions?: Record<string, string>
 }

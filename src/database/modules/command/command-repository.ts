@@ -57,7 +57,7 @@ export class CommandRepository {
 		}
 
 		const setClauses: string[] = []
-		const params: any[] = []
+		const params: unknown[] = []
 		let paramIndex = 1
 
 		if (command.name !== undefined) {

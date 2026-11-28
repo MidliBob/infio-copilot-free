@@ -63,7 +63,6 @@
 			"@typescript-eslint/no-unsafe-call": 1
 		},
 		"src/components/chat-view/WorkspaceView.tsx": {
-			"@typescript-eslint/no-unsafe-assignment": 1,
 			"@typescript-eslint/use-unknown-in-catch-callback-variable": 1
 		},
 		"src/components/chat-view/chat-input/LexicalContentEditable.tsx": {
@@ -193,9 +192,6 @@
 		"src/core/mcp/config-schema.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 6
 		},
-		"src/core/mcp/type.ts": {
-			"@typescript-eslint/no-explicit-any": 2
-		},
 		"src/core/prompts/sections/custom-system-prompt.ts": {
 			"@typescript-eslint/ban-ts-comment": 1,
 			"@typescript-eslint/consistent-type-assertions": 2,
@@ -205,11 +201,7 @@
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
 		"src/core/prompts/tools/index.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2,
-			"@typescript-eslint/no-unsafe-assignment": 1
-		},
-		"src/core/prompts/tools/types.ts": {
-			"@typescript-eslint/no-explicit-any": 1
+			"@typescript-eslint/no-unnecessary-condition": 2
 		},
 		"src/core/rag/embedding-dimension.test.ts": {
 			"@typescript-eslint/no-unsafe-argument": 1
@@ -243,12 +235,6 @@
 		"src/database/json/custom-mode/CustomModeManager.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1,
 			"@typescript-eslint/prefer-regexp-exec": 1
-		},
-		"src/database/json/workspace/types.ts": {
-			"@typescript-eslint/no-explicit-any": 1
-		},
-		"src/database/modules/command/command-repository.ts": {
-			"@typescript-eslint/no-explicit-any": 1
 		},
 		"src/database/modules/insight/insight-manager.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2,
@@ -380,10 +366,6 @@
 		},
 		"src/utils/price-calculator.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 2
-		},
-		"src/utils/useDebounceEffect.ts": {
-			"@typescript-eslint/no-explicit-any": 1,
-			"@typescript-eslint/no-unsafe-assignment": 1
 		},
 		"src/utils/video-detector.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2,

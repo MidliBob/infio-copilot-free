@@ -15,7 +15,7 @@ export interface Workspace {
   name: string
   content: WorkspaceContent[]
   chatHistory: WorkspaceChatHistory[]
-  metadata: Record<string, any>
+  metadata: Record<string, unknown>
   createdAt: number
   updatedAt: number
   schemaVersion: number
