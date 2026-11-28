@@ -713,6 +713,34 @@ en/ru/zh-cn синхронны (~652 ключа).
 > `ChatView.tsx`/prompt-generator (крупные остатки пула), затем
 > `no-unnecessary-condition` (204) и `consistent-type-assertions` (80).
 
+> **Обновление (1.7.24):** веха линта — пул `no-unsafe-*` закрыт
+> полностью (44 → **0**), `no-explicit-any` 16 → **0**; baseline 490/125 →
+> **318/95** (−172 находки, 16 патчей), ts-suppressions 26 → 19, тесты 425 →
+> **460** (43 suites).
+> Серия началась с инфраструктуры: CI был красным после релиза 1.7.22 —
+> прогоны падали на `pnpm install` из-за апстримного 404 у CUDA-бинарников
+> `onnxruntime-node`; оба воркфлоу получили
+> `ONNXRUNTIME_NODE_INSTALL_CUDA=skip`, действия переведены на v4, Node 22
+> из `.nvmrc`, `package.json` выровнен с оверрайдами.
+> Затем выгорание unsafe-долга: `config.ts` (типизированный env-инжектор),
+> `ChatView.tsx` (24 находки, guard вместо enum-каста, Reflect вместо
+> `@ts-expect-error`), `search-strategies.ts` (локальные typings
+> `string-similarity` — сам код не менялся), `SearchInputWithActions`
+> (runtime-валидация editor state), `tool-groups.ts` (реестр имён вместо
+> кастов), `McpHubView` (sparse-map вкладок, типизированная схема
+> инструмента), `prompt-generator` (верный предикат current-file,
+> Reflect вместо `@ts-ignore`), схемы настроек (миграции без `any` и
+> кастов), `EmbeddingManager` (последний `@ts-nocheck` в embedworker,
+> рабочая фабрика воркера, настоящий таймаут fetch-прокси), мелкие типы,
+> mention/unified, `InsightView`/`WorkspaceEditModal` (внутренние API
+> Obsidian через Reflect), пикеры настроек, мёртвый
+> `custom-system-prompt.ts`, `LexicalMenu` (bound-поле вместо `bind`),
+> `ModelSelect` (последние 24 находки, пул → 0).
+> Следующие цели: `no-unnecessary-condition` (141),
+> `consistent-type-assertions` (56), inline-styles (40),
+> `restrict-plus-operands` (23), `ban-ts-comment` (16 — оставшиеся
+> `nocheck` в pglite/pgworker).
+
 1. **Декларативный Settings API (`getSettingDefinitions`)** — в работе,
    **wave 1 ✅ 1.7.6**. Реальность API: это полный декларативный рендерер
    вкладки для Obsidian **1.13.0+**, и на 1.13+ он ПОЛНОСТЬЮ заменяет
