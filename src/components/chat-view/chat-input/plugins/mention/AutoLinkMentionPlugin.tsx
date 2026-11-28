@@ -79,7 +79,7 @@ function $textNodeTransform(node: TextNode) {
 		return
 	}
 
-	let targetNode
+	let targetNode: TextNode
 	if (urlMatch.index === 0) {
 		// First text chunk within string, splitting into 2 parts
 		;[targetNode] = node.splitText(urlMatch.index + urlMatch.length)

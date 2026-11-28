@@ -27,6 +27,32 @@ export const MENTION_NODE_ATTRIBUTE = 'data-lexical-mention'
 export const MENTION_NODE_MENTION_NAME_ATTRIBUTE = 'data-lexical-mention-name'
 export const MENTION_NODE_MENTIONABLE_ATTRIBUTE = 'data-lexical-mentionable'
 
+/** A mentionable is a discriminated union; only the tag can be checked here. */
+function isSerializedMentionable(value: unknown): value is SerializedMentionable {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'type' in value &&
+    typeof value.type === 'string'
+  )
+}
+
+/**
+ * Reads the serialized mentionable out of a DOM attribute. Returns null when the
+ * attribute is absent or unparsable, so the caller can decline the conversion.
+ */
+export function parseSerializedMentionable(attribute: string | null): SerializedMentionable | null {
+  if (attribute === null) {
+    return null
+  }
+  try {
+    const parsed: unknown = JSON.parse(attribute)
+    return isSerializedMentionable(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
 export type SerializedMentionNode = Spread<
   {
     mentionName: string
@@ -38,26 +64,22 @@ export type SerializedMentionNode = Spread<
 function $convertMentionElement(
   domNode: HTMLElement,
 ): DOMConversionOutput | null {
-  const textContent = domNode.textContent
   const mentionName =
     domNode.getAttribute(MENTION_NODE_MENTION_NAME_ATTRIBUTE) ??
-    domNode.textContent ??
-    ''
-  const mentionable = JSON.parse(
-    domNode.getAttribute(MENTION_NODE_MENTIONABLE_ATTRIBUTE) ?? '{}',
+    domNode.textContent
+  // The serialized mentionable is stored as JSON in an attribute: validate the
+  // shape instead of asserting the cast (a hand-edited clipboard or an older
+  // note can carry anything).
+  const mentionable = parseSerializedMentionable(
+    domNode.getAttribute(MENTION_NODE_MENTIONABLE_ATTRIBUTE),
   )
-
-  if (textContent !== null) {
-    const node = $createMentionNode(
-      mentionName,
-      mentionable as SerializedMentionable,
-    )
-    return {
-      node,
-    }
+  if (mentionable === null) {
+    return null
   }
 
-  return null
+  return {
+    node: $createMentionNode(mentionName, mentionable),
+  }
 }
 
 export class MentionNode extends TextNode {

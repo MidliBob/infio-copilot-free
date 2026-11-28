@@ -1,5 +1,7 @@
 import { applyPatch } from "diff";
 
+import { extractErrorMessage } from "../../../utils/network-errors";
+
 import { DiffResult, DiffStrategy } from "../types";
 
 export class UnifiedDiffStrategy implements DiffStrategy {
@@ -133,7 +135,7 @@ Your diff here
 		} catch (error) {
 			return {
 				success: false,
-				error: `Error applying unified diff: ${String(error.message)}`,
+				error: `Error applying unified diff: ${extractErrorMessage(error)}`,
 				details: {
 					searchContent: diffContent,
 				},
