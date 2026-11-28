@@ -119,7 +119,7 @@ export const highlight = (fuseSearchResult: FuseResult<SearchableItem>[]): Highl
 	}
 
 	return fuseSearchResult
-		.filter(({ matches }) => matches && matches.length)
+		.filter(({ matches }) => matches && matches.length > 0)
 		.map(({ item, matches }): HighlightedItem => {
 			const highlightedItem: HighlightedItem = {
 				id: item.id,
@@ -127,7 +127,7 @@ export const highlight = (fuseSearchResult: FuseResult<SearchableItem>[]): Highl
 			}
 
 			matches?.forEach((match) => {
-				if (match.key && typeof match.value === "string" && match.indices) {
+				if (match.key && typeof match.value === "string") {
 					const mergedIndices = mergeRegions([...match.indices])
 					set(highlightedItem, match.key, generateHighlightedSegments(match.value, mergedIndices))
 				}
@@ -207,10 +207,11 @@ export const ComboBoxComponent: React.FC<ComboBoxComponentProps> = ({
 
 	const combinedModelIds = useMemo(() => {
 		const providerKey = getProviderSettingKey(modelProvider);
-		const providerModels = settings?.[providerKey]?.models;
+		const providerSetting = settings?.[providerKey];
+		const providerModels: string[] | undefined = providerSetting?.models;
 		logger.debug(`🔍 Custom models in settings for ${modelProvider}:`, providerModels || 'none')
 		// Ensure providerModels is an array of strings
-		if (!providerModels || !Array.isArray(providerModels)) {
+		if (!Array.isArray(providerModels)) {
 			logger.debug(`📋 Using only official models (${String(modelIds.length)}):`, modelIds);
 			return modelIds;
 		}
@@ -288,12 +289,11 @@ export const ComboBoxComponent: React.FC<ComboBoxComponentProps> = ({
 
 	// Handle provider change
 	const handleProviderChange = (newProvider: string) => {
-		// Use proper type checking without type assertion
-		const availableProviders = providers;
-		const isValidProvider = (value: string): value is ApiProvider => {
-			// @ts-expect-error - checking if providers array includes the value
-			return availableProviders.includes(value);
-		};
+		// The provider list is a string enum: widen it to string[] for the membership
+		// check so no assertion or suppression directive is needed.
+		const availableProviders: string[] = providers;
+		const isValidProvider = (value: string): value is ApiProvider =>
+			availableProviders.includes(value);
 
 		if (isValidProvider(newProvider)) {
 			setModelProvider(newProvider);
@@ -366,11 +366,12 @@ export const ComboBoxComponent: React.FC<ComboBoxComponentProps> = ({
 									e.preventDefault();
 									// Capture the target synchronously: React nulls out
 									// e.currentTarget by the time the timeout fires.
-									const target = e.currentTarget as HTMLElement | null;
+									const target = e.currentTarget;
 									// 延迟聚焦到搜索输入框
 									window.setTimeout(() => {
-										const input = target?.querySelector('input');
-										input?.focus();
+										if (target instanceof HTMLElement) {
+											target.querySelector('input')?.focus();
+										}
 									}, 0);
 								}}
 								onCloseAutoFocus={(e) => { e.preventDefault(); }}
@@ -415,8 +416,8 @@ export const ComboBoxComponent: React.FC<ComboBoxComponentProps> = ({
 												case "Enter": {
 													e.preventDefault();
 													if (filteredOptions.length > 0) {
-														const selectedOption = filteredOptions[selectedIndex];
-														if (selectedOption) {
+														if (selectedIndex < filteredOptions.length) {
+															const selectedOption = filteredOptions[selectedIndex];
 															handleModelSelect(modelProvider, selectedOption.id, selectedOption.isCustom);
 														}
 													} else if (searchTerm.trim()) {

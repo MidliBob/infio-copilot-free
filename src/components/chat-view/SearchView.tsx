@@ -167,7 +167,7 @@ const SearchView = () => {
 				for (const item of currentWorkspace.content) {
 					if (item.type === 'folder') {
 						folders.push(item.content)
-					} else if (item.type === 'tag') {
+					} else {
 						// 获取标签对应的所有文件
 						const tagFiles = getFilesWithTag(item.content, app)
 						files.push(...tagFiles)
@@ -303,7 +303,14 @@ const SearchView = () => {
 				currentWorkspace,
 				{ reindexAll: true },
 				(progress) => {
-					setRAGInitProgress(progress as any)
+					// QueryProgressState carries variants this panel never renders;
+					// only the indexing one feeds the progress UI.
+					if (progress.type === 'indexing') {
+						setRAGInitProgress({
+							type: 'indexing',
+							indexProgress: progress.indexProgress,
+						})
+					}
 				}
 			)
 
@@ -412,9 +419,9 @@ const SearchView = () => {
 		logger.debug('🔍 [SearchView] clicked search result:', {
 			id: result.id,
 			path: result.path,
-			startLine: result.metadata?.startLine,
-			endLine: result.metadata?.endLine,
-			content: result.content?.substring(0, 100) + '...',
+			startLine: result.metadata.startLine,
+			endLine: result.metadata.endLine,
+			content: result.content.substring(0, 100) + '...',
 			similarity: result.similarity
 		})
 
@@ -433,7 +440,7 @@ const SearchView = () => {
 
 		logger.debug('✅ [SearchView] file exists, preparing to open:', {
 			file: file.path,
-			startLine: result.metadata?.startLine
+			startLine: result.metadata.startLine
 		})
 
 		try {

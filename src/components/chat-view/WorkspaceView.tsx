@@ -266,7 +266,7 @@ const WorkspaceView = () => {
 
 	// 组件初始化
 	useEffect(() => {
-		refreshWorkspaces().catch((error) => {
+		refreshWorkspaces().catch((error: unknown) => {
 			logger.error('Failed to initialize the workspace list:', error)
 		})
 	}, [refreshWorkspaces])

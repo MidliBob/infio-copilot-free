@@ -43,9 +43,6 @@
 		"src/settings/SettingTab.tsx": {
 			"ignore": 6
 		},
-		"src/settings/components/ProviderModelsPicker.tsx": {
-			"expectError": 1
-		},
 		"src/utils/extract-text.ts": {
 			"ignore": 1
 		}
