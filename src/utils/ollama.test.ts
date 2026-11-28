@@ -72,10 +72,13 @@ describe('checkOllamaHealth', () => {
 			version: '0.9.1',
 			detail: 'Failed to fetch',
 		})
+		// expect.anything() is typed any: bind it to unknown first so the object
+		// literal stays type-safe.
+		const anySignal: unknown = expect.anything()
 		expect(fetchMock).toHaveBeenCalledWith('http://localhost:11434/api/version', {
 			method: 'GET',
 			cache: 'no-store',
-			signal: expect.anything(),
+			signal: anySignal,
 		})
 	})
 

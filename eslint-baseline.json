@@ -162,19 +162,11 @@
 		"src/core/mcp/config-schema.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 6
 		},
-		"src/core/prompts/sections/custom-system-prompt.ts": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/consistent-type-assertions": 2,
-			"@typescript-eslint/no-unsafe-argument": 1
-		},
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
 		"src/core/prompts/tools/index.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 2
-		},
-		"src/core/rag/embedding-dimension.test.ts": {
-			"@typescript-eslint/no-unsafe-argument": 1
 		},
 		"src/core/rag/embedding-dimension.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 2
@@ -315,9 +307,6 @@
 		},
 		"src/utils/modal-dialogs.ts": {
 			"@typescript-eslint/no-deprecated": 1
-		},
-		"src/utils/ollama.test.ts": {
-			"@typescript-eslint/no-unsafe-assignment": 1
 		},
 		"src/utils/open-settings-modal.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2

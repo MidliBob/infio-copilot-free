@@ -78,7 +78,7 @@ describe('resolveEmbeddingDimension', () => {
 			resolveEmbeddingDimension(modelA),
 			resolveEmbeddingDimension(modelB),
 		])
-		resolveProbe(new Array(512).fill(0.1))
+		resolveProbe(new Array<number>(512).fill(0.1))
 		await pending
 
 		expect(modelA.dimension).toBe(512)
