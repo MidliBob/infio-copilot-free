@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react'
+import { TAbstractFile, WorkspaceLeaf } from 'obsidian'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useApp } from '../../contexts/AppContext'
@@ -127,7 +128,7 @@ const InsightView = () => {
 							}
 						})
 
-					} else if (item.type === 'tag') {
+					} else {
 						// 获取标签对应的所有文件
 						const tagFiles = getFilesWithTag(item.content, app)
 
@@ -207,7 +208,7 @@ const InsightView = () => {
 			const result = await transEngine.initWorkspaceInsight({
 				workspace: currentWorkspace,
 				model: {
-					provider: settings.insightModelProvider || settings.chatModelProvider,
+					provider: settings.insightModelProvider,
 					modelId: settings.insightModelId || settings.chatModelId,
 				},
 				onProgress: (progress) => {
@@ -400,10 +401,10 @@ const InsightView = () => {
 			const folder = app.vault.getAbstractFileByPath(insight.source_path)
 			if (folder) {
 				// 在文件管理器中显示文件夹
-				const fileExplorer = app.workspace.getLeavesOfType('file-explorer')[0]
+				const leaves = app.workspace.getLeavesOfType('file-explorer');
+				const fileExplorer: WorkspaceLeaf | undefined = leaves.length > 0 ? leaves[0] : undefined
 				if (fileExplorer) {
-					// @ts-expect-error 使用 Obsidian 内部 API
-					fileExplorer.view.revealInFolder(folder)
+					revealFolderInExplorer(fileExplorer, folder)
 				}
 				logger.debug('✅ [InsightView] revealing folder in the file manager')
 			} else {
@@ -1649,3 +1650,17 @@ const InsightView = () => {
 }
 
 export default InsightView 
+
+/**
+ * The file-explorer view exposes `revealInFolder` internally: it is not part of
+ * the public Obsidian typings, so it is read through Reflect instead of a
+ * suppression directive plus a cast. Returns false when the view does not offer it.
+ */
+function revealFolderInExplorer(leaf: WorkspaceLeaf, folder: TAbstractFile): boolean {
+	const reveal: unknown = Reflect.get(leaf.view, 'revealInFolder')
+	if (typeof reveal !== 'function') {
+		return false
+	}
+	Reflect.apply(reveal, leaf.view, [folder])
+	return true
+}

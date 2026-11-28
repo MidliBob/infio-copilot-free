@@ -1,6 +1,6 @@
 import { ChevronDown, FolderOpen, Plus, Tag, Trash2, X } from 'lucide-react'
 import { showMessage } from '../../utils/modal-dialogs'
-import { App, TFolder } from 'obsidian'
+import { App, MetadataCache, TFolder } from 'obsidian'
 import { useEffect, useRef, useState } from 'react'
 
 import { Workspace, WorkspaceContent } from '../../database/json/workspace/types'
@@ -62,10 +62,7 @@ const WorkspaceEditModal = ({
 
       // 直接使用 Obsidian 的内置接口获取所有标签
 			try {
-				// @ts-ignore
-				const tagsObject = app.metadataCache.getTags() as Record<string, number> // 获取所有标签 {'#tag1': 2, '#tag2': 4}
-        const tags = Object.keys(tagsObject).sort()
-        setAvailableTags(tags)
+				setAvailableTags(readCachedTags(app.metadataCache))
       } catch (error) {
         logger.error('Failed to fetch tags:', error)
         setAvailableTags([])
@@ -843,3 +840,20 @@ const WorkspaceEditModal = ({
 }
 
 export default WorkspaceEditModal
+
+/**
+ * `MetadataCache.getTags()` is internal (absent from the public typings), so it is
+ * read through Reflect and type-checked at runtime instead of a suppression directive.
+ * Returns the sorted tag list, or [] when the cache does not expose it.
+ */
+function readCachedTags(cache: MetadataCache): string[] {
+	const getTags: unknown = Reflect.get(cache, 'getTags')
+	if (typeof getTags !== 'function') {
+		return []
+	}
+	const tags: unknown = Reflect.apply(getTags, cache, [])
+	if (typeof tags !== 'object' || tags === null) {
+		return []
+	}
+	return Object.keys(tags).sort()
+}

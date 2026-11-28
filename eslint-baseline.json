@@ -16,10 +16,6 @@
 		"src/components/chat-view/FileReadResults.tsx": {
 			"no-inline-styles/no-inline-styles": 2
 		},
-		"src/components/chat-view/InsightView.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 3,
-			"@typescript-eslint/no-unsafe-call": 1
-		},
 		"src/components/chat-view/Markdown/MarkdownApplyDiffBlock.tsx": {
 			"no-inline-styles/no-inline-styles": 1
 		},
@@ -56,11 +52,6 @@
 		},
 		"src/components/chat-view/WebsiteReadResults.tsx": {
 			"no-inline-styles/no-inline-styles": 2
-		},
-		"src/components/chat-view/WorkspaceEditModal.tsx": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unsafe-call": 1
 		},
 		"src/components/chat-view/WorkspaceView.tsx": {
 			"@typescript-eslint/use-unknown-in-catch-callback-variable": 1
@@ -340,10 +331,6 @@
 			"@typescript-eslint/no-deprecated": 1
 		},
 		"src/utils/ollama.test.ts": {
-			"@typescript-eslint/no-unsafe-assignment": 1
-		},
-		"src/utils/ollama.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2,
 			"@typescript-eslint/no-unsafe-assignment": 1
 		},
 		"src/utils/open-settings-modal.ts": {

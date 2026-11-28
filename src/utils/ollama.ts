@@ -33,7 +33,7 @@ export async function getOllamaEmbeddingModels(ollamaUrl: string): Promise<strin
 }
 
 export function normalizeOllamaBaseUrl(rawBaseUrl: string): string {
-	return (rawBaseUrl ?? '').trim().replace(/\/+$/, '')
+	return rawBaseUrl.trim().replace(/\/+$/, '')
 }
 
 export type OllamaHealthStatus = 'ok' | 'empty-url' | 'unreachable' | 'origins-blocked'
@@ -67,8 +67,9 @@ export async function checkOllamaHealth(rawBaseUrl: string): Promise<OllamaHealt
 		if (response.status < 200 || response.status >= 300) {
 			return { status: 'unreachable', detail: `HTTP ${String(response.status)}` }
 		}
-		const data: { version?: unknown } = response.json
-		if (data && typeof data.version === 'string') {
+		// response.json is typed any by Obsidian: narrow before reading it.
+		const data: unknown = response.json
+		if (isVersionPayload(data)) {
 			version = data.version
 		}
 	} catch (error) {
@@ -141,4 +142,14 @@ export function describeOllamaNetworkError(error: unknown, rawBaseUrl: string): 
 	}
 
 	return null
+}
+
+/** Ollama answers /api/version with `{ version: "0.5.7" }`. */
+function isVersionPayload(value: unknown): value is { version: string } {
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'version' in value &&
+		typeof value.version === 'string'
+	)
 }
