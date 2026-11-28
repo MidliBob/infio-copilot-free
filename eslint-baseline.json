@@ -53,12 +53,6 @@
 		"src/components/chat-view/chat-input/MentionableBadge.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 4
 		},
-		"src/components/chat-view/chat-input/ModelSelect.tsx": {
-			"@typescript-eslint/consistent-type-assertions": 3,
-			"@typescript-eslint/no-unnecessary-condition": 19,
-			"@typescript-eslint/no-unnecessary-type-assertion": 1,
-			"@typescript-eslint/no-unsafe-enum-assignment": 1
-		},
 		"src/components/chat-view/chat-input/PromptInputWithActions.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},

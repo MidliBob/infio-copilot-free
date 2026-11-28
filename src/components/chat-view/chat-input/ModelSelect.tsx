@@ -45,12 +45,12 @@ const highlight = (fuseSearchResult: Array<FuseResult<SearchableItem>>): Highlig
 	const set = (obj: Record<string, unknown>, path: string, value: TextSegment[]): void => {
 		const pathValue = path.split(".")
 		let i: number
-		let current = obj as Record<string, unknown>
+		let current = obj
 
 		for (i = 0; i < pathValue.length - 1; i++) {
 			const nextValue = current[pathValue[i]]
-			if (typeof nextValue === 'object' && nextValue !== null) {
-				current = nextValue as Record<string, unknown>
+			if (isRecordValue(nextValue)) {
+				current = nextValue
 			} else {
 				throw new Error(`Invalid path: ${path}`)
 			}
@@ -123,7 +123,7 @@ const highlight = (fuseSearchResult: Array<FuseResult<SearchableItem>>): Highlig
 			}
 
 			matches?.forEach((match) => {
-				if (match.key && typeof match.value === "string" && match.indices) {
+				if (match.key && typeof match.value === "string") {
 					const mergedIndices = mergeRegions([...match.indices])
 					set(highlightedItem, match.key, generateHighlightedSegments(match.value, mergedIndices))
 				}
@@ -199,6 +199,9 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 		return GetAllProviders()
 	}, [modelType])
 
+	const providerNames: string[] = providers
+	const isProviderName = (value: string): value is ApiProvider => providerNames.includes(value)
+
 	useEffect(() => {
 		const fetchModels = async () => {
 			setIsLoading(true)
@@ -232,13 +235,13 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 		const getCollectedModels = () => {
 			switch (modelType) {
 				case 'insight':
-					return settings.collectedInsightModels || []
+					return settings.collectedInsightModels
 				case 'apply':
-					return settings.collectedApplyModels || []
+					return settings.collectedApplyModels
 				case 'embedding':
-					return settings.collectedEmbeddingModels || []
+					return settings.collectedEmbeddingModels
 				default:
-					return settings.collectedChatModels || []
+					return settings.collectedChatModels
 			}
 		}
 
@@ -292,13 +295,13 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 		const getCollectedModels = () => {
 			switch (modelType) {
 				case 'insight':
-					return settings.collectedInsightModels || []
+					return settings.collectedInsightModels
 				case 'apply':
-					return settings.collectedApplyModels || []
+					return settings.collectedApplyModels
 				case 'embedding':
-					return settings.collectedEmbeddingModels || []
+					return settings.collectedEmbeddingModels
 				default:
-					return settings.collectedChatModels || []
+					return settings.collectedChatModels
 			}
 		}
 
@@ -373,13 +376,13 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 							const getCollectedModels = () => {
 								switch (modelType) {
 									case 'insight':
-										return settings.collectedInsightModels || []
+										return settings.collectedInsightModels
 									case 'apply':
-										return settings.collectedApplyModels || []
+										return settings.collectedApplyModels
 									case 'embedding':
-										return settings.collectedEmbeddingModels || []
+										return settings.collectedEmbeddingModels
 									default:
-										return settings.collectedChatModels || []
+										return settings.collectedChatModels
 								}
 							}
 
@@ -498,8 +501,10 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 									className="icf-llm-setting-provider-switch"
 									value={modelProvider}
 									onChange={(e) => {
-										const newProvider = e.target.value as ApiProvider
-										setModelProvider(newProvider)
+										const newProvider = e.target.value
+										if (isProviderName(newProvider)) {
+											setModelProvider(newProvider)
+										}
 										setSearchTerm("")
 										setSelectedIndex(0)
 									}}
@@ -546,7 +551,7 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 												case "Enter": {
 													e.preventDefault()
 													const selectedOption = filteredOptions[selectedIndex]
-													if (selectedOption) {
+													if (selectedIndex < filteredOptions.length) {
 														// 根据模型类型更新相应的设置
 														switch (modelType) {
 															case 'insight':
@@ -657,7 +662,7 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 										// 计算正确的选中索引，考虑搜索模式和非搜索模式
 										const isSelected = searchTerm
 											? index === selectedIndex
-											: index + settings.collectedChatModels?.length === selectedIndex;
+											: index + settings.collectedChatModels.length === selectedIndex;
 
 										return (
 											<DropdownMenu.Item
@@ -704,13 +709,13 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 													const getCollectedModels = () => {
 														switch (modelType) {
 															case 'insight':
-																return settings.collectedInsightModels || []
+																return settings.collectedInsightModels
 															case 'apply':
-																return settings.collectedApplyModels || []
+																return settings.collectedApplyModels
 															case 'embedding':
-																return settings.collectedEmbeddingModels || []
+																return settings.collectedEmbeddingModels
 															default:
-																return settings.collectedChatModels || []
+																return settings.collectedChatModels
 														}
 													}
 													const hoverIndex = searchTerm
@@ -987,4 +992,9 @@ export function ModelSelect({ modelType = 'chat' }: ModelSelectProps) {
 			</style>
 		</>
 	)
+}
+
+/** Nested values of a highlight path are plain JSON objects. */
+function isRecordValue(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null
 }
