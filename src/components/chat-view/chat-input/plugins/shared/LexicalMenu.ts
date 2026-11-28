@@ -58,10 +58,11 @@ export class MenuOption {
   constructor(key: string) {
     this.key = key
     this.ref = { current: null }
-    this.setRefElement = this.setRefElement.bind(this)
   }
 
-  setRefElement(element: HTMLElement | null) {
+  // Bound as a field so React can pass it straight to a ref callback; binding
+  // the method in the constructor returned `any` under this tsconfig.
+  setRefElement = (element: HTMLElement | null): void => {
     this.ref = { current: element }
   }
 }
@@ -147,7 +148,7 @@ function $splitNodeContainingQuery(match: MenuTextMatch): TextNode | null {
   if (startOffset < 0) {
     return null
   }
-  let newNode
+  let newNode: TextNode
   if (startOffset === 0) {
     ;[newNode] = anchorNode.splitText(selectionOffset)
   } else {
@@ -332,12 +333,10 @@ export function LexicalMenu<TOption extends MenuOption>({
   }, [editor])
 
   useLayoutEffect(() => {
-    if (options === null) {
-      setHighlightedIndex(null)
-    } else if (selectedIndex === null) {
+    if (selectedIndex === null) {
       updateSelectedIndex(0)
     }
-  }, [options, selectedIndex, updateSelectedIndex])
+  }, [selectedIndex, updateSelectedIndex])
 
   useEffect(() => {
     return mergeRegister(
@@ -362,7 +361,7 @@ export function LexicalMenu<TOption extends MenuOption>({
         KEY_ARROW_DOWN_COMMAND,
         (payload) => {
           const event = payload
-          if (options?.length && selectedIndex !== null) {
+          if (options.length > 0 && selectedIndex !== null) {
             const newSelectedIndex =
               selectedIndex !== options.length - 1 ? selectedIndex + 1 : 0
             updateSelectedIndex(newSelectedIndex)
@@ -387,7 +386,7 @@ export function LexicalMenu<TOption extends MenuOption>({
         KEY_ARROW_UP_COMMAND,
         (payload) => {
           const event = payload
-          if (options?.length && selectedIndex !== null) {
+          if (options.length > 0 && selectedIndex !== null) {
             const newSelectedIndex =
               selectedIndex !== 0 ? selectedIndex - 1 : options.length - 1
             updateSelectedIndex(newSelectedIndex)
@@ -417,11 +416,7 @@ export function LexicalMenu<TOption extends MenuOption>({
         KEY_TAB_COMMAND,
         (payload) => {
           const event = payload
-          if (
-            options === null ||
-            selectedIndex === null ||
-            options[selectedIndex] == null
-          ) {
+          if (selectedIndex === null || selectedIndex >= options.length) {
             return false
           }
           event.preventDefault()
@@ -434,11 +429,7 @@ export function LexicalMenu<TOption extends MenuOption>({
       editor.registerCommand(
         KEY_ENTER_COMMAND,
         (event: KeyboardEvent | null) => {
-          if (
-            options === null ||
-            selectedIndex === null ||
-            options[selectedIndex] == null
-          ) {
+          if (selectedIndex === null || selectedIndex >= options.length) {
             return false
           }
           if (event !== null) {
@@ -492,7 +483,7 @@ export function useMenuAnchorRef(
     const rootElement = editor.getRootElement()
     const containerDiv = anchorElementRef.current
 
-    const menuEle = containerDiv.firstChild as HTMLElement
+    const menuEle = containerDiv.firstChild
     if (rootElement !== null && resolution !== null) {
       const { left, top, width, height } = resolution.getRect()
       const anchorHeight = anchorElementRef.current.offsetHeight // use to position under anchor
@@ -504,7 +495,7 @@ export function useMenuAnchorRef(
       containerDiv.style.left = `${String(left + window.pageXOffset)}px`
       containerDiv.style.height = `${String(height)}px`
       containerDiv.style.width = `${String(width)}px`
-      if (menuEle !== null) {
+      if (menuEle instanceof HTMLElement) {
         menuEle.style.top = String(top)
         const menuRect = menuEle.getBoundingClientRect()
         const menuHeight = menuRect.height
@@ -563,7 +554,7 @@ export function useMenuAnchorRef(
         }
 
         const containerDiv = anchorElementRef.current
-        if (containerDiv?.isConnected) {
+        if (containerDiv.isConnected) {
           containerDiv.remove()
         }
       }
