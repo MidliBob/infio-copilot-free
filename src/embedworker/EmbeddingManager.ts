@@ -1,7 +1,7 @@
 // 导入完整的嵌入 Worker
-// @ts-nocheck
 import { requestUrl } from 'obsidian'
 
+import { extractErrorMessage } from '../utils/network-errors'
 import { logger } from '../utils/logger'
 import EmbedWorker from './embed.worker';
 import {
@@ -60,7 +60,7 @@ export class EmbeddingManager {
 
 	constructor() {
 		// 创建 Worker，使用与 pgworker 相同的模式
-		this.worker = new EmbedWorker();
+		this.worker = EmbedWorker();
 
 		// 统一监听来自 Worker 的所有消息
 		this.worker.onmessage = (event) => {
@@ -71,7 +71,11 @@ export class EmbeddingManager {
 				return
 			}
 			try {
-				const { id, result, error } = event.data as WorkerMessage;
+				if (!isWorkerMessage(event.data)) {
+					logger.warn('Ignoring malformed embedding worker message:', event.data)
+					return
+				}
+				const { id, result, error } = event.data;
 
 				// 根据返回的 id 找到对应的 Promise 回调
 				const request = this.requests.get(id);
@@ -89,7 +93,7 @@ export class EmbeddingManager {
 				logger.error("Error processing worker message:", err);
 				// 拒绝所有待处理的请求
 				this.requests.forEach(request => {
-					request.reject(new Error(`Worker message processing error: ${(err as Error).message}`));
+					request.reject(new Error(`Worker message processing error: ${extractErrorMessage(err)}`));
 				});
 				this.requests.clear();
 			}
@@ -152,7 +156,7 @@ export class EmbeddingManager {
 			// A different model or a different backend (GPU toggle) is
 			// loaded: unload first, then load the requested configuration.
 			if (this.isModelLoaded && (this.currentModelId !== modelId || this.currentUseGpu !== useGpu)) {
-				logger.debug(`Unloading previous model: ${this.currentModelId} (GPU: ${String(this.currentUseGpu)})`);
+				logger.debug(`Unloading previous model: ${this.currentModelId ?? 'unknown'} (GPU: ${String(this.currentUseGpu)})`);
 				await this.unloadModel();
 			}
 
@@ -189,7 +193,7 @@ export class EmbeddingManager {
 			throw new Error('Model not loaded. Please call loadModel() first.');
 		}
 
-		if (!texts || texts.length === 0) {
+		if (texts.length === 0) {
 			return [];
 		}
 
@@ -256,7 +260,7 @@ export class EmbeddingManager {
 		}
 
 		try {
-			logger.debug(`Unloading model: ${this.currentModelId}`);
+			logger.debug(`Unloading model: ${this.currentModelId ?? 'unknown'}`);
 			const result = await this.postRequest<ModelUnloadResult>('unload', {});
 
 			this.isModelLoaded = false;
@@ -312,7 +316,7 @@ export class EmbeddingManager {
 	 * 获取模型信息。
 	 */
 	public getModelInfo(modelId: string): { dims: number; maxTokens: number; description: string } | null {
-		const modelInfoMap: Record<string, { dims: number; maxTokens: number; description: string }> = {
+		const modelInfoMap: Partial<Record<string, { dims: number; maxTokens: number; description: string }>> = {
 			'Xenova/all-MiniLM-L6-v2': { dims: 384, maxTokens: 512, description: 'All-MiniLM-L6-v2 (推荐，轻量级)' },
 			'Xenova/bge-small-en-v1.5': { dims: 384, maxTokens: 512, description: 'BGE-small-en-v1.5' },
 			'Xenova/bge-base-en-v1.5': { dims: 768, maxTokens: 512, description: 'BGE-base-en-v1.5 (更高质量)' },
@@ -325,7 +329,7 @@ export class EmbeddingManager {
 			'Xenova/e5-base-v2': { dims: 768, maxTokens: 512, description: 'E5-base-v2 (更高质量)' }
 		};
 
-		return modelInfoMap[modelId] || null;
+		return modelInfoMap[modelId] ?? null;
 	}
 
 	/**
@@ -345,11 +349,7 @@ export class EmbeddingManager {
 	 */
 	private async handleFetchProxy(msg: FetchRequestMessage): Promise<void> {
 		const response = await performFetchProxyRequest(msg, async (url, timeoutMs) => {
-			const http = await requestUrl({
-				url,
-				responseType: 'arraybuffer',
-				timeout: timeoutMs,
-			})
+			const http = await withTimeout(requestUrl({ url }), timeoutMs, url)
 			// Forward the headers transformers.js and the WASM streaming
 			// compiler rely on: Content-Type (application/wasm, application/json)
 			// and Content-Length (download progress). The body is already
@@ -371,4 +371,48 @@ export class EmbeddingManager {
 			this.worker.postMessage(response)
 		}
 	}
+}
+
+/**
+ * Worker replies are structured-cloned JSON: narrow the shape instead of a
+ * `as WorkerMessage` cast. Anything without a numeric id is not a reply this
+ * manager can correlate with a request.
+ */
+function isWorkerMessage(value: unknown): value is WorkerMessage {
+	if (typeof value !== 'object' || value === null || !('id' in value)) {
+		return false
+	}
+	if (typeof value.id !== 'number') {
+		return false
+	}
+	if ('error' in value && value.error !== undefined && typeof value.error !== 'string') {
+		return false
+	}
+	return true
+}
+
+/**
+ * `requestUrl` has no timeout option (see `RequestUrlParam`), so the worker's
+ * deadline is enforced here: the HTTP request itself cannot be aborted, but the
+ * proxy rejects at the deadline instead of keeping the worker waiting forever.
+ */
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number | undefined, url: string): Promise<T> {
+	if (timeoutMs === undefined) {
+		return promise
+	}
+	return new Promise<T>((resolve, reject) => {
+		const timer = window.setTimeout(() => {
+			reject(new Error(`Request timed out after ${String(timeoutMs)} ms: ${url}`))
+		}, timeoutMs)
+		promise.then(
+			(value) => {
+				window.clearTimeout(timer)
+				resolve(value)
+			},
+			(error: unknown) => {
+				window.clearTimeout(timer)
+				reject(error instanceof Error ? error : new Error(String(error)))
+			},
+		)
+	})
 }

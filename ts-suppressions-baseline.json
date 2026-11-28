@@ -22,9 +22,6 @@
 		"src/core/prompts/sections/custom-system-prompt.ts": {
 			"nocheck": 1
 		},
-		"src/embedworker/EmbeddingManager.ts": {
-			"nocheck": 1
-		},
 		"src/event-listener.ts": {
 			"nocheck": 1
 		},

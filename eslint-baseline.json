@@ -266,14 +266,6 @@
 		"src/embedworker/EmbeddingManager.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
-		"src/embedworker/EmbeddingManager.ts": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/consistent-type-assertions": 2,
-			"@typescript-eslint/no-unnecessary-condition": 2,
-			"@typescript-eslint/no-unsafe-assignment": 1,
-			"@typescript-eslint/no-unsafe-call": 1,
-			"@typescript-eslint/restrict-template-expressions": 2
-		},
 		"src/embedworker/embed.worker.ts": {
 			"@typescript-eslint/consistent-type-assertions": 8,
 			"@typescript-eslint/no-unnecessary-condition": 3

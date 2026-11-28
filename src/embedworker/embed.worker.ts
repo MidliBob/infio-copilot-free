@@ -1,3 +1,20 @@
+/**
+ * Build-time entry point of this file. sbuild-plugin-inline-worker intercepts
+ * any module whose path matches .worker.(ts|tsx) and replaces its contents with
+ *
+ *   export default function Worker() { return inlineWorker(<bundled script>) }
+ *
+ * so the factory below never reaches a bundle. Its only job is to give
+ * TypeScript the () => Worker shape the plugin exports (see the call site in
+ * EmbeddingManager.ts), and to fail loudly if this module is ever loaded
+ * without the plugin (jest imports the mock instead).
+ */
+export default function createEmbedWorker(): Worker {
+	throw new Error(
+		'embed.worker is bundled by esbuild-plugin-inline-worker and cannot be imported directly',
+	)
+}
+
 import {
 	isFetchResponseMessage,
 	responseFromFetchProxy,

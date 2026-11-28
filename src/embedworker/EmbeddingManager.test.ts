@@ -55,7 +55,9 @@ jest.mock('./embed.worker', () => {
 			this.terminated = true
 		}
 	}
-	return { __esModule: true, default: MockEmbedWorker }
+	// The real module exports a () => Worker factory (esbuild replaces its body
+	// with the inline worker bootstrap), so the fake mirrors that shape.
+	return { __esModule: true, default: () => new MockEmbedWorker() }
 })
 
 // The manager imports requestUrl (fetch proxy) and the logger facade; both
