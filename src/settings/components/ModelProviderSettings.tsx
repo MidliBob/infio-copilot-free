@@ -166,7 +166,7 @@ const OllamaConnectionTest: React.FC<OllamaConnectionTestProps> = ({ baseUrl }) 
 
 const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin, onSettingsUpdate }) => {
 	const settings = plugin.settings;
-	const activeTab = settings.activeProviderTab || ApiProvider.Ollama;
+	const activeTab = settings.activeProviderTab;
 
 	const handleSettingsUpdate = async (newSettings: InfioSettings) => {
 		await plugin.setSettings(newSettings);
@@ -211,8 +211,6 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 
 		// 准备要更新的设置对象
 		const newSettings = { ...settings };
-		let hasUpdates = false;
-
 		if (selectedProvider) {
 			const defaultModels = GetDefaultModelId(selectedProvider);
 
@@ -220,45 +218,38 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 			if (defaultModels.chat) {
 				newSettings.chatModelProvider = selectedProvider;
 				newSettings.chatModelId = defaultModels.chat;
-				hasUpdates = true;
 				logger.debug(t("settings.ModelProvider.chatModelConfigured", { provider: selectedProvider, model: defaultModels.chat }));
 			}
 			if (defaultModels.insight) {
 				newSettings.insightModelProvider = selectedProvider;
 				newSettings.insightModelId = defaultModels.insight;
-				hasUpdates = true;
 				logger.debug(t("settings.ModelProvider.insightModelConfigured", { provider: selectedProvider, model: defaultModels.insight }));
 			}
 			if (defaultModels.autoComplete) {
 				newSettings.applyModelProvider = selectedProvider;
 				newSettings.applyModelId = defaultModels.autoComplete;
-				hasUpdates = true;
 				logger.debug(t("settings.ModelProvider.autocompleteModelConfigured", { provider: selectedProvider, model: defaultModels.autoComplete }));
 			}
 		}
 
 		// todo: this is a temporary fix for the embedding provider, we should remove this after the embedding provider is implemented
-		if (embeddingProvider) {
-			const embeddingDefaultModels = GetDefaultModelId(embeddingProvider);
+		const embeddingDefaultModels = GetDefaultModelId(embeddingProvider);
 
-			// 设置embedding模型
-			if (embeddingDefaultModels.embedding) {
-				newSettings.embeddingModelProvider = embeddingProvider;
-				newSettings.embeddingModelId = embeddingDefaultModels.embedding;
-				hasUpdates = true;
-				logger.debug(t("settings.ModelProvider.embeddingModelConfigured", { provider: embeddingProvider, model: embeddingDefaultModels.embedding }));
-			}
-		} else { // use local provider
+		// 设置embedding模型
+		if (embeddingDefaultModels.embedding) {
+			newSettings.embeddingModelProvider = embeddingProvider;
+			newSettings.embeddingModelId = embeddingDefaultModels.embedding;
+			logger.debug(t("settings.ModelProvider.embeddingModelConfigured", { provider: embeddingProvider, model: embeddingDefaultModels.embedding }));
+		} else {
+			// The local provider has a fixed default even when the catalog has no
+			// embedding entry for it (previous `else` of `if (embeddingProvider)`).
 			newSettings.embeddingModelProvider = ApiProvider.LocalProvider;
 			newSettings.embeddingModelId = localProviderDefaultEmbeddingModelId;
-			hasUpdates = true;
 			logger.debug(t("settings.ModelProvider.embeddingModelConfigured", { provider: ApiProvider.LocalProvider, model: localProviderDefaultEmbeddingModelId }));
 		}
 
 		// 一次性更新所有设置
-		if (hasUpdates) {
-			void handleSettingsUpdate(newSettings);
-		}
+		void handleSettingsUpdate(newSettings);
 	};
 
 	const updateProviderApiKey = (provider: ApiProvider, value: string) => {
@@ -359,7 +350,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 				window.clearTimeout(timeoutId);
 
 				// 检查响应是否有效
-				if (response && response.choices && response.choices.length > 0) {
+				if (response.choices.length > 0) {
 					logger.debug(`✅ ${provider} connection test successful:`, response.choices[0]?.message?.content);
 					// ApiKeyComponent expects no return value on success, just no thrown error
 					return;
@@ -422,7 +413,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 		logger.debug(`updateChatModelId: ${provider} -> ${modelId}, isCustom: ${String(isCustom)}`)
 		const providerSettingKey = getProviderSettingKey(provider);
 		const providerSettings = settings[providerSettingKey];
-		const currentModels = providerSettings.models || [];
+		const currentModels = providerSettings.models;
 
 		// 如果是自定义模型且不在列表中，则添加
 		const updatedModels = isCustom && !currentModels.includes(modelId)
@@ -444,7 +435,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 		logger.debug(`updateApplyModelId: ${provider} -> ${modelId}, isCustom: ${String(isCustom)}`)
 		const providerSettingKey = getProviderSettingKey(provider);
 		const providerSettings = settings[providerSettingKey];
-		const currentModels = providerSettings.models || [];
+		const currentModels = providerSettings.models;
 
 		// 如果是自定义模型且不在列表中，则添加
 		const updatedModels = isCustom && !currentModels.includes(modelId)
@@ -466,7 +457,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 		logger.debug(`updateEmbeddingModelId: ${provider} -> ${modelId}, isCustom: ${String(isCustom)}`)
 		const providerSettingKey = getProviderSettingKey(provider);
 		const providerSettings = settings[providerSettingKey];
-		const currentModels = providerSettings.models || [];
+		const currentModels = providerSettings.models;
 
 		// 如果是自定义模型且不在列表中，则添加
 		const updatedModels = isCustom && !currentModels.includes(modelId)
@@ -488,7 +479,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 		logger.debug(`updateInsightModelId: ${provider} -> ${modelId}, isCustom: ${String(isCustom)}`)
 		const providerSettingKey = getProviderSettingKey(provider);
 		const providerSettings = settings[providerSettingKey];
-		const currentModels = providerSettings.models || [];
+		const currentModels = providerSettings.models;
 
 		// 如果是自定义模型且不在列表中，则添加
 		const updatedModels = isCustom && !currentModels.includes(modelId)
@@ -631,7 +622,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 						name={t("settings.Models.chatModel")}
 						description={t("settings.Models.chatModelDescription")}
 						settings={settings}
-						provider={settings.chatModelProvider || ApiProvider.Ollama}
+						provider={settings.chatModelProvider}
 						modelId={settings.chatModelId}
 						updateModel={updateChatModelId}
 					/>
@@ -640,7 +631,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 						name={t("settings.Models.insightModel")}
 						description={t("settings.Models.insightModelDescription")}
 						settings={settings}
-						provider={settings.insightModelProvider || ApiProvider.Ollama}
+						provider={settings.insightModelProvider}
 						modelId={settings.insightModelId}
 						updateModel={updateInsightModelId}
 					/>
@@ -649,7 +640,7 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 						name={t("settings.Models.autocompleteModel")}
 						description={t("settings.Models.autocompleteModelDescription")}
 						settings={settings}
-						provider={settings.applyModelProvider || ApiProvider.Ollama}
+						provider={settings.applyModelProvider}
 						modelId={settings.applyModelId}
 						updateModel={updateApplyModelId}
 					/>
@@ -658,13 +649,13 @@ const CustomProviderSettings: React.FC<CustomProviderSettingsProps> = ({ plugin,
 						name={t("settings.Models.embeddingModel")}
 						description={t("settings.Models.embeddingModelDescription")}
 						settings={settings}
-						provider={settings.embeddingModelProvider || ApiProvider.LocalProvider}
+						provider={settings.embeddingModelProvider}
 						modelId={settings.embeddingModelId}
 						isEmbedding={true}
 						updateModel={updateEmbeddingModelId}
 					/>
 
-					{(settings.embeddingModelProvider || ApiProvider.LocalProvider) ===
+					{(settings.embeddingModelProvider) ===
 						ApiProvider.LocalProvider && (
 						<ToggleComponent
 							name={t("settings.ModelProvider.localEmbeddingsWebgpuTitle")}

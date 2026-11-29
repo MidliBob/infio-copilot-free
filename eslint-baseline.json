@@ -253,9 +253,6 @@
 		"src/settings/components/FewShotExampleSettings.tsx": {
 			"no-inline-styles/no-inline-styles": 22
 		},
-		"src/settings/components/ModelProviderSettings.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 13
-		},
 		"src/settings/components/PluginInfoSettings.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 2
 		},
