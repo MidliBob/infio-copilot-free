@@ -138,8 +138,7 @@
 			"@typescript-eslint/consistent-type-assertions": 4
 		},
 		"src/core/mcp/McpHub.ts": {
-			"@typescript-eslint/no-deprecated": 5,
-			"@typescript-eslint/no-unnecessary-condition": 26
+			"@typescript-eslint/no-deprecated": 5
 		},
 		"src/core/mcp/McpServerManager.ts": {
 			"@typescript-eslint/ban-ts-comment": 1

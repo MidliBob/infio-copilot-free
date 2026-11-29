@@ -212,7 +212,7 @@ export class McpHub {
 				return
 			}
 
-			await this.updateServerConnections(result.data.mcpServers || {})
+			await this.updateServerConnections(result.data.mcpServers)
 		} catch (error) {
 			if (error instanceof SyntaxError) {
 				new Notice(t("common:errors.invalid_mcp_settings_format"))
@@ -380,18 +380,14 @@ export class McpHub {
 				// 如果文件没有打开，创建新的 leaf
 				const leaf = this.app.workspace.getLeaf(true);
 
-				if (leaf) {
-					await leaf.setViewState({
-						type: JSON_VIEW_TYPE,
-						active: true,
-						state: { filePath } // 传递文件路径到视图
-					});
+				await leaf.setViewState({
+					type: JSON_VIEW_TYPE,
+					active: true,
+					state: { filePath } // 传递文件路径到视图
+				});
 
-					void this.app.workspace.revealLeaf(leaf);
-					logger.debug('Successfully opened MCP settings file in JSON view:', filePath);
-				} else {
-					logger.error('Failed to get workspace leaf for JSON view');
-				}
+				void this.app.workspace.revealLeaf(leaf);
+				logger.debug('Successfully opened MCP settings file in JSON view:', filePath);
 			}
 		} catch (error) {
 			logger.error('Failed to open MCP settings file:', error);
@@ -415,7 +411,7 @@ export class McpHub {
 			const result = McpSettingsSchema.safeParse(config);
 
 			if (result.success) {
-				await this.updateServerConnections(result.data.mcpServers || {});
+				await this.updateServerConnections(result.data.mcpServers);
 			} else {
 				const errorMessages = result.error.errors
 					.map((err) => `${err.path.join(".")}: ${err.message}`)
@@ -456,9 +452,8 @@ export class McpHub {
 			const client = new Client(
 				{
 					name: "Infio Copilot",
-					// Advertise the plugin version from the manifest; the optional
-					// chain keeps the dead McpServerManager path (no plugin arg) alive
-					version: this.plugin?.manifest?.version ?? "1.0.0",
+					// Advertise the plugin version from the manifest.
+					version: this.plugin.manifest.version,
 				},
 				{
 					capabilities: {},
@@ -702,21 +697,11 @@ export class McpHub {
 	 * @returns The matching connection or undefined if not found
 	 */
 	private findConnection(serverName: string, source: "global" | "project" = "global"): McpConnection | undefined {
-		// If source is specified, only find servers with that source
-		if (source !== undefined) {
-			return this.connections.find((conn) => conn.server.name === serverName && conn.server.source === source)
-		}
-
-		// If no source is specified, first look for project servers, then global servers
-		// This ensures that when servers have the same name, project servers are prioritized
-		const projectConn = this.connections.find(
-			(conn) => conn.server.name === serverName && conn.server.source === "project",
-		)
-		if (projectConn) return projectConn
-
-		// If no project server is found, look for global servers
+		// `source` always has a value (the parameter is required and defaults to
+		// "global"), so the former "no source -> project first" branch was dead:
+		// callers never got there.
 		return this.connections.find(
-			(conn) => conn.server.name === serverName && (conn.server.source === "global" || !conn.server.source),
+			(conn) => conn.server.name === serverName && conn.server.source === source,
 		)
 	}
 
@@ -732,7 +717,7 @@ export class McpHub {
 			const response = await connection.client.request({ method: "tools/list" }, ListToolsResultSchema)
 
 			// Determine the actual source of the server
-			const actualSource = connection.server.source || "global"
+			const actualSource = connection.server.source
 			let configPath: string
 			let alwaysAllowConfig: string[] = []
 
@@ -758,7 +743,7 @@ export class McpHub {
 			}
 
 			// Mark tools as always allowed based on settings
-			const tools = (response?.tools || []).map((tool) => ({
+			const tools = response.tools.map((tool) => ({
 				...tool,
 				alwaysAllow: alwaysAllowConfig.includes(tool.name),
 			}))
@@ -777,7 +762,7 @@ export class McpHub {
 				return []
 			}
 			const response = await connection.client.request({ method: "resources/list" }, ListResourcesResultSchema)
-			return response?.resources || []
+			return response.resources
 		} catch {
 			// logger.error(`Failed to fetch resources for ${serverName}:`, error)
 			return []
@@ -797,7 +782,7 @@ export class McpHub {
 				{ method: "resources/templates/list" },
 				ListResourceTemplatesResultSchema,
 			)
-			return response?.resourceTemplates || []
+			return response.resourceTemplates
 		} catch {
 			// logger.error(`Failed to fetch resource templates for ${serverName}:`, error)
 			return []
@@ -806,9 +791,9 @@ export class McpHub {
 
 	async deleteConnection(name: string, source: "global" | "project" = "global"): Promise<void> {
 		// If source is provided, only delete connections from that source
-		const connections = source
-			? this.connections.filter((conn) => conn.server.name === name && conn.server.source === source)
-			: this.connections.filter((conn) => conn.server.name === name)
+		const connections = this.connections.filter(
+			(conn) => conn.server.name === name && conn.server.source === source,
+		)
 
 		for (const connection of connections) {
 			// Close transport and client independently: a transport close failure
@@ -830,7 +815,7 @@ export class McpHub {
 		// Remove the connections from the array
 		this.connections = this.connections.filter((conn) => {
 			if (conn.server.name !== name) return true
-			if (source && conn.server.source !== source) return true
+			if (conn.server.source !== source) return true
 			return false
 		})
 	}
@@ -843,7 +828,7 @@ export class McpHub {
 		this.removeAllFileWatchers()
 		// Filter connections by source
 		const currentConnections = this.connections.filter(
-			(conn) => conn.server.source === source || (!conn.server.source && source === "global"),
+			(conn) => conn.server.source === source,
 		)
 		const currentNames = new Set(currentConnections.map((conn) => conn.server.name))
 		const newNames = new Set(Object.keys(newServers))
@@ -1007,7 +992,7 @@ export class McpHub {
 			// Find the connection to determine if it's a global or project server
 			const connection = this.findConnection(serverName, source)
 			if (!connection) {
-				throw new Error(`Server ${serverName}${source ? ` with source ${source}` : ""} not found`)
+				throw new Error(`Server ${serverName} with source ${source} not found`)
 			}
 
 			const serverSource = connection.server.source
@@ -1015,22 +1000,20 @@ export class McpHub {
 			await this.updateServerConfig(serverName, { disabled }, serverSource)
 
 			// Update the connection object
-			if (connection) {
-				try {
-					connection.server.disabled = disabled
+			try {
+				connection.server.disabled = disabled
 
-					// Only refresh capabilities if connected
-					if (connection.server.status === "connected") {
-						connection.server.tools = await this.fetchToolsList(serverName, serverSource)
-						connection.server.resources = await this.fetchResourcesList(serverName, serverSource)
-						connection.server.resourceTemplates = await this.fetchResourceTemplatesList(
-							serverName,
-							serverSource,
-						)
-					}
-				} catch (error) {
-					logger.error(`Failed to refresh capabilities for ${serverName}:`, error)
+				// Only refresh capabilities if connected
+				if (connection.server.status === "connected") {
+					connection.server.tools = await this.fetchToolsList(serverName, serverSource)
+					connection.server.resources = await this.fetchResourcesList(serverName, serverSource)
+					connection.server.resourceTemplates = await this.fetchResourceTemplatesList(
+						serverName,
+						serverSource,
+					)
 				}
+			} catch (error) {
+				logger.error(`Failed to refresh capabilities for ${serverName}:`, error)
 			}
 		} catch (error) {
 			this.showErrorMessage(`Failed to update server ${serverName} state`, error)
@@ -1107,11 +1090,11 @@ export class McpHub {
 			// Find the connection to determine if it's a global or project server
 			const connection = this.findConnection(serverName, source)
 			if (!connection) {
-				throw new Error(`Server ${serverName}${source ? ` with source ${source}` : ""} not found`)
+				throw new Error(`Server ${serverName} with source ${source} not found`)
 			}
 
 			// Update the server config in the appropriate file
-			await this.updateServerConfig(serverName, { timeout }, connection.server.source || "global")
+			await this.updateServerConfig(serverName, { timeout }, connection.server.source)
 
 			// await this.notifyWebviewOfServerChanges()
 		} catch (error) {
@@ -1128,7 +1111,7 @@ export class McpHub {
 				throw new Error(`Server ${serverName}${source ? ` with source ${source}` : ""} not found`)
 			}
 
-			const serverSource = connection.server.source || "global"
+			const serverSource = connection.server.source
 			// Determine config file based on server source
 			const isProjectServer = serverSource === "project"
 			let configPath: string
@@ -1265,7 +1248,7 @@ export class McpHub {
 	async readResource(serverName: string, uri: string, source: "global" | "project" = "global"): Promise<McpResourceResponse> {
 		const connection = this.findConnection(serverName, source)
 		if (!connection) {
-			throw new Error(`No connection found for server: ${serverName}${source ? ` with source ${source}` : ""}`)
+			throw new Error(`No connection found for server: ${serverName} with source ${source}`)
 		}
 		if (connection.server.disabled) {
 			throw new Error(`Server "${serverName}" is disabled`)
@@ -1290,7 +1273,7 @@ export class McpHub {
 		const connection = this.findConnection(serverName, source)
 		if (!connection) {
 			throw new Error(
-				`No connection found for server: ${serverName}${source ? ` with source ${source}` : ""}. Please make sure to use MCP servers available under 'Connected MCP Servers'.`,
+				`No connection found for server: ${serverName} with source ${source}. Please make sure to use MCP servers available under 'Connected MCP Servers'.`,
 			)
 		}
 		if (connection.server.disabled) {
@@ -1300,7 +1283,7 @@ export class McpHub {
 		let timeout: number
 		try {
 			const parsedConfig = ServerConfigSchema.parse(JSON.parse(connection.server.config))
-			timeout = (parsedConfig.timeout ?? 60) * 1000
+			timeout = parsedConfig.timeout * 1000
 		} catch (error) {
 			logger.error("Failed to parse server config for timeout:", error)
 			// Default to 60 seconds if parsing fails
@@ -1401,11 +1384,9 @@ export class McpHub {
 			await this.app.vault.adapter.write(configPath, JSON.stringify(parsed, null, 2))
 
 			// Update the tools list to reflect the change
-			if (connection) {
-				// Explicitly pass the source to ensure we're updating the correct server's tools
-				connection.server.tools = await this.fetchToolsList(serverName, source)
-				// await this.notifyWebviewOfServerChanges()
-			}
+			// Explicitly pass the source to ensure we're updating the correct server's tools
+			connection.server.tools = await this.fetchToolsList(serverName, source)
+			// await this.notifyWebviewOfServerChanges()
 		} catch (error) {
 			this.showErrorMessage(`Failed to update always allow settings for tool ${toolName}`, error)
 			throw error // Re-throw to ensure the error is properly handled
