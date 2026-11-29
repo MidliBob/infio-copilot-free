@@ -56,13 +56,13 @@ const UserMessageView: React.FC<UserMessageViewProps> = ({
 										<span>Vault</span>
 									)}
 									{mentionable.type === 'block' && (
-										<span>{mentionable.file?.name || 'Not Found'}</span>
+										<span>{mentionable.file.name || 'Not Found'}</span>
 									)}
 									{mentionable.type === 'file' && (
-										<span>{mentionable.file?.name || 'Not Found'}</span>
+										<span>{mentionable.file.name || 'Not Found'}</span>
 									)}
 									{mentionable.type === 'folder' && (
-										<span>{mentionable.folder?.name || 'Not Found'}</span>
+										<span>{mentionable.folder.name || 'Not Found'}</span>
 									)}
 									{mentionable.type === 'url' && (
 										<span>{mentionable.url}</span>

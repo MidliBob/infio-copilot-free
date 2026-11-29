@@ -157,8 +157,8 @@ This demonstrates what NOT to do. A diff block of this size MUST BE REJECTED.
 		let appliedCount = 0
 		const replacements = matches
 			.map((match) => ({
-				startLine: Number(match[2] ?? 0),
-				endLine: Number(match[4] ?? resultLines.length),
+				startLine: Number(readOptionalGroup(match, 2) ?? 0),
+				endLine: Number(readOptionalGroup(match, 4) ?? resultLines.length),
 				searchContent: match[6],
 				replaceContent: match[7],
 			}))
@@ -271,18 +271,15 @@ This demonstrates what NOT to do. A diff block of this size MUST BE REJECTED.
 			// Require similarity to meet threshold
 			if (matchIndex === -1 || bestMatchScore < this.fuzzyThreshold) {
 				const searchChunk = searchLines.join("\n")
-				const originalContentSection =
-					startLine !== undefined && endLine !== undefined
-						? `\n\nOriginal Content:\n${addLineNumbers(
-							resultLines
-								.slice(
-									Math.max(0, startLine - 1 - this.bufferLines),
-									Math.min(resultLines.length, endLine + this.bufferLines),
-								)
-								.join("\n"),
-							Math.max(1, startLine - this.bufferLines),
-						)}`
-						: `\n\nOriginal Content:\n${addLineNumbers(resultLines.join("\n"))}`
+				const originalContentSection = `\n\nOriginal Content:\n${addLineNumbers(
+					resultLines
+						.slice(
+							Math.max(0, startLine - 1 - this.bufferLines),
+							Math.min(resultLines.length, endLine + this.bufferLines),
+						)
+						.join("\n"),
+					Math.max(1, startLine - this.bufferLines),
+				)}`
 
 				const bestMatchSection = bestMatchContent
 					? `\n\nBest Match Found:\n${addLineNumbers(bestMatchContent, matchIndex + 1)}`
@@ -384,4 +381,14 @@ This demonstrates what NOT to do. A diff block of this size MUST BE REJECTED.
 	// 	}
 	// 	return {}
 	// }
+}
+
+/**
+ * The diff regex marks `:start_line:`/`:end_line:` as optional repetitions, so
+ * those capture groups are undefined at runtime even though RegExpExecArray
+ * types them as strings. Read them through this helper so the fallbacks stay
+ * type-honest.
+ */
+function readOptionalGroup(match: RegExpExecArray, group: number): string | undefined {
+	return match[group]
 }

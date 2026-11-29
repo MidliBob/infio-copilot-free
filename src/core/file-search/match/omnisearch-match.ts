@@ -1,10 +1,10 @@
 import { App } from "obsidian";
 import {
 	MAX_RESULTS,
-	truncateLine,
-	findLineDetails,
 	SearchResult,
+	findLineDetails,
 	formatResults,
+	truncateLine,
 } from '../search-common';
 import { logger } from '../../../utils/logger'
 
@@ -30,16 +30,18 @@ type OmnisearchApi = {
 
 declare global {
 	interface Window {
-		omnisearch: OmnisearchApi;
+		// Absent unless the Omnisearch community plugin is installed.
+		omnisearch?: OmnisearchApi;
 	}
 }
 
 /**
- * Checks if the Omnisearch plugin's API is available.
- * @returns {boolean} True if the API is ready, false otherwise.
+ * Returns the Omnisearch plugin API when it is installed and exposes `search`,
+ * undefined otherwise (the global is only declared as optional).
  */
-function isOmnisearchAvailable(): boolean {
-	return window.omnisearch && typeof window.omnisearch.search === "function";
+function getOmnisearchApi(): OmnisearchApi | undefined {
+	const api = window.omnisearch;
+	return api !== undefined && typeof api.search === "function" ? api : undefined;
 }
 
 /**
@@ -53,7 +55,8 @@ export async function matchSearchUsingOmnisearch(
 	app: App,
 ): Promise<string> {
 	try {
-		if (!isOmnisearchAvailable()) {
+		const omnisearch = getOmnisearchApi();
+		if (omnisearch === undefined) {
 			throw new Error(
 				"Omnisearch plugin not found or not active. Please install and enable it to use this search feature."
 			);
@@ -61,8 +64,8 @@ export async function matchSearchUsingOmnisearch(
 
 		// Omnisearch is not a regex engine.
 		// The `query` will be treated as a keyword/fuzzy search by the plugin.
-		const apiResults = await window.omnisearch.search(query);
-		if (!apiResults || apiResults.length === 0) {
+		const apiResults = await omnisearch.search(query);
+		if (apiResults.length === 0) {
 			logger.error("No results found.");
 			return "No results found."
 		}
@@ -73,7 +76,7 @@ export async function matchSearchUsingOmnisearch(
 			if (results.length >= MAX_RESULTS) {
 				break; // Stop processing new files if we have enough results
 			}
-			if (!result.matches || result.matches.length === 0) continue;
+			if (result.matches.length === 0) continue;
 
 			const fileContent = await app.vault.adapter.read(result.path);
 			const lines = fileContent.split("\n");

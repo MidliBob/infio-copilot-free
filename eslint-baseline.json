@@ -38,9 +38,6 @@
 		"src/components/chat-view/SimilaritySearchResults.tsx": {
 			"no-inline-styles/no-inline-styles": 2
 		},
-		"src/components/chat-view/UserMessageView.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 3
-		},
 		"src/components/chat-view/WebsiteReadResults.tsx": {
 			"no-inline-styles/no-inline-styles": 2
 		},
@@ -100,9 +97,6 @@
 		"src/core/diff/insert-groups.ts": {
 			"prefer-const": 1
 		},
-		"src/core/diff/strategies/multi-search-replace.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 4
-		},
 		"src/core/diff/strategies/new-unified/edit-strategies.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1,
 			"@typescript-eslint/no-unnecessary-condition": 1,
@@ -110,10 +104,6 @@
 		},
 		"src/core/diff/strategies/search-replace.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 4
-		},
-		"src/core/file-search/match/omnisearch-match.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 3,
-			"sort-imports": 1
 		},
 		"src/core/file-search/search-common.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
