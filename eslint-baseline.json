@@ -146,9 +146,6 @@
 		"src/core/mcp/config-schema.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 3
 		},
-		"src/core/mcp/config-schema.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 6
-		},
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
@@ -193,10 +190,7 @@
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/database/modules/vector/vector-manager.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 4
-		},
-		"src/database/modules/vector/vector-repository.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 7
+			"@typescript-eslint/no-unnecessary-condition": 3
 		},
 		"src/embedworker/EmbeddingManager.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1

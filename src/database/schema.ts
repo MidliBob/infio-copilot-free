@@ -54,7 +54,7 @@ const createVectorTable = (dimension: number): TableDefinition => {
 }
 
 export const vectorTables = SUPPORT_EMBEDDING_SIMENTION.reduce<
-	Record<number, TableDefinition>
+	Partial<Record<number, TableDefinition>>
 >((acc, dimension) => {
 	acc[dimension] = createVectorTable(dimension)
 	return acc

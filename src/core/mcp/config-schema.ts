@@ -58,8 +58,7 @@ const createServerTypeSchema = () => {
 			.transform((data) => ({
 				...data,
 				type: "stdio" as const,
-			}))
-			.refine((data) => data.type === undefined || data.type === "stdio", { message: typeErrorMessage }),
+			})),
 		// Streamable HTTP config (has url field). Listed before the legacy SSE
 		// member on purpose: z.union picks the first match, so a url-only
 		// config without an explicit type infers "streamableHttp" (the current
@@ -76,8 +75,7 @@ const createServerTypeSchema = () => {
 			.transform((data) => ({
 				...data,
 				type: "streamableHttp" as const,
-			}))
-			.refine((data) => data.type === undefined || data.type === "streamableHttp", { message: typeErrorMessage }),
+			})),
 		// Legacy SSE config (explicit type: "sse" only)
 		BaseConfigSchema.extend({
 			type: z.enum(["sse"]).optional(),
@@ -91,8 +89,7 @@ const createServerTypeSchema = () => {
 			.transform((data) => ({
 				...data,
 				type: "sse" as const,
-			}))
-			.refine((data) => data.type === undefined || data.type === "sse", { message: typeErrorMessage }),
+			})),
 	])
 }
 

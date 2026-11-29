@@ -320,7 +320,8 @@ export class VectorRepository {
 	  public segmentTextForTsvector(text: string, language: string = 'zh-CN'): string {
     try {
       // Use Intl.Segmenter to add spaces between words for better TSVECTOR indexing
-      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      // WebViews older than Chrome 87 / Safari 14.1 have no Intl.Segmenter.
+      if (hasIntlSegmenter()) {
         const segmenter = new Intl.Segmenter(language, { granularity: 'word' })
         const segments = segmenter.segment(text)
         
@@ -347,7 +348,8 @@ export class VectorRepository {
 			let keywords: string[] = []
 
 			// Try to use Intl.Segmenter for word segmentation
-			if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+			// WebViews older than Chrome 87 / Safari 14.1 have no Intl.Segmenter.
+			if (hasIntlSegmenter()) {
 				try {
 					const segmenter = new Intl.Segmenter(language, { granularity: 'word' })
 					const segments = segmenter.segment(query)
@@ -458,8 +460,8 @@ export class VectorRepository {
 
 		const row = result.rows[0]
 		return {
-			totalFiles: row?.total_files || 0,
-			totalChunks: row?.total_chunks || 0
+			totalFiles: row.total_files || 0,
+			totalChunks: row.total_chunks || 0
 		}
 	}
 
@@ -486,8 +488,16 @@ export class VectorRepository {
 
 		const row = result.rows[0]
 		return {
-			totalFiles: row?.total_files || 0,
-			totalChunks: row?.total_chunks || 0
+			totalFiles: row.total_files || 0,
+			totalChunks: row.total_chunks || 0
 		}
 	}
+}
+
+/**
+ * WebViews older than Chrome 87 / Safari 14.1 have no Intl.Segmenter, which the
+ * lib typings cannot express: probe the property at runtime instead.
+ */
+function hasIntlSegmenter(): boolean {
+	return typeof Reflect.get(Intl, 'Segmenter') === 'function'
 }
