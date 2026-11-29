@@ -1,4 +1,4 @@
-import { Editor, MarkdownView, Modal, Notice, Plugin, TFile } from 'obsidian'
+import { Editor, MarkdownView, Modal, Notice, Plugin, TFile, WorkspaceLeaf } from 'obsidian'
 
 import { ApplyView } from './ApplyView'
 import { ChatView } from './ChatView'
@@ -121,9 +121,13 @@ export async function loadDesktop(base: Plugin) {
 		},
 		async activateChatView(chatProps, openNewChat = false) {
 			this.initChatProps = chatProps
-			const leaf = this.app.workspace.getLeavesOfType(CHAT_VIEW_TYPE)[0]
-			await (leaf ?? this.app.workspace.getRightLeaf(false))?.setViewState({ type: CHAT_VIEW_TYPE, active: true })
-			if (openNewChat && leaf && leaf.view instanceof ChatView) {
+			const chatLeaves = this.app.workspace.getLeavesOfType(CHAT_VIEW_TYPE)
+			const leaf: WorkspaceLeaf | undefined = chatLeaves.length > 0 ? chatLeaves[0] : undefined
+			const targetLeaf = leaf ?? this.app.workspace.getRightLeaf(false)
+			if (targetLeaf !== null) {
+				await targetLeaf.setViewState({ type: CHAT_VIEW_TYPE, active: true })
+			}
+			if (openNewChat && leaf !== undefined && leaf.view instanceof ChatView) {
 				leaf.view.openNewChat(chatProps?.selectedBlock)
 			}
 			await this.app.workspace.revealLeaf(this.app.workspace.getLeavesOfType(CHAT_VIEW_TYPE)[0])
@@ -145,7 +149,7 @@ export async function loadDesktop(base: Plugin) {
 			if (this.dbManager) return this.dbManager
 			if (this.dbManagerInitPromise === null) {
 				this.dbManagerInitPromise = (async () => {
-					this.dbManager = await DBManager.create(this.app, this.manifest?.id ?? 'infio-copilot-free')
+					this.dbManager = await DBManager.create(this.app, this.manifest.id)
 					return this.dbManager
 				})()
 			}
@@ -297,19 +301,15 @@ export async function loadDesktop(base: Plugin) {
 
 	plugin.registerEvent(
 		plugin.app.metadataCache.on("changed", (file: TFile) => {
-			if (file) {
-				eventListener.handleFileChange(file);
-				// is not worth it to update the file index on every file change
-				// plugin.ragEngine?.updateFileIndex(file);
-			}
+			eventListener.handleFileChange(file);
+			// is not worth it to update the file index on every file change
+			// plugin.ragEngine?.updateFileIndex(file);
 		})
 	);
 
 	plugin.registerEvent(
 		plugin.app.metadataCache.on("deleted", (file: TFile) => {
-			if (file) {
-				void plugin.ragEngine?.deleteFileIndex(file);
-			}
+			void plugin.ragEngine?.deleteFileIndex(file);
 		})
 	);
 

@@ -207,9 +207,6 @@
 			"@typescript-eslint/consistent-type-assertions": 1,
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
-		"src/main.desktop.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 7
-		},
 		"src/main.mobile.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
 		},
