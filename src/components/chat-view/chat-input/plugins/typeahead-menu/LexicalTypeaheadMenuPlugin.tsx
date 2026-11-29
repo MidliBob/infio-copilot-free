@@ -61,7 +61,7 @@ function tryToPositionRange(
   const startOffset = leadOffset
   const endOffset = domSelection.anchorOffset
 
-  if (anchorNode == null || endOffset == null) {
+  if (anchorNode == null) {
     return false
   }
 
@@ -235,8 +235,7 @@ export function LexicalTypeaheadMenuPlugin<TOption extends MenuOption>({
         if (
           !$isRangeSelection(selection) ||
           !selection.isCollapsed() ||
-          text === null ||
-          range === null
+          text === null
         ) {
           closeTypeahead()
           return
@@ -254,7 +253,7 @@ export function LexicalTypeaheadMenuPlugin<TOption extends MenuOption>({
             range,
             editorWindow,
           )
-          if (isRangePositioned !== null) {
+          if (isRangePositioned) {
             startTransition(() => {
               openTypeahead({
                 getRect: () => range.getBoundingClientRect(),
@@ -283,7 +282,7 @@ export function LexicalTypeaheadMenuPlugin<TOption extends MenuOption>({
     openTypeahead,
   ])
 
-  return resolution === null || editor === null ? null : (
+  return resolution === null ? null : (
     <LexicalMenu
       close={closeTypeahead}
       resolution={resolution}

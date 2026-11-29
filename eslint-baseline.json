@@ -4,9 +4,6 @@
 		"src/ChatView.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
-		"src/components/apply-view/ApplyViewRoot.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 5
-		},
 		"src/components/chat-view/AssistantMessageActions.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
@@ -50,9 +47,6 @@
 		"src/components/chat-view/chat-input/LexicalContentEditable.tsx": {
 			"no-inline-styles/no-inline-styles": 1
 		},
-		"src/components/chat-view/chat-input/MentionableBadge.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 4
-		},
 		"src/components/chat-view/chat-input/PromptInputWithActions.tsx": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
@@ -71,9 +65,6 @@
 		},
 		"src/components/chat-view/chat-input/plugins/on-mutation/OnMutationPlugin.tsx": {
 			"@typescript-eslint/consistent-type-assertions": 2
-		},
-		"src/components/chat-view/chat-input/plugins/typeahead-menu/LexicalTypeaheadMenuPlugin.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 4
 		},
 		"src/components/chat-view/chat-input/utils/editor-state-to-plain-text.test.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1

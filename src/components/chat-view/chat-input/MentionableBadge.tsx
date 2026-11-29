@@ -64,7 +64,7 @@ function FileBadge({
 						className="icf-chat-user-input-file-badge-name-icon"
 					/>
 				)}
-				<span>{mentionable.file?.name || 'Unknown File'}</span>
+				<span>{mentionable.file.name || 'Unknown File'}</span>
 			</div>
 		</BadgeBase>
 	)
@@ -91,7 +91,7 @@ function FolderBadge({
 						className="icf-chat-user-input-file-badge-name-icon"
 					/>
 				)}
-				<span>{mentionable.folder?.name || 'Unknown Folder'}</span>
+				<span>{mentionable.folder.name || 'Unknown Folder'}</span>
 			</div>
 		</BadgeBase>
 	)
@@ -147,7 +147,7 @@ function CurrentFileBadge({
 						className="icf-chat-user-input-file-badge-name-icon"
 					/>
 				)}
-				<span>{mentionable.file?.name || 'Unknown File'}</span>
+				<span>{mentionable.file.name || 'Unknown File'}</span>
 			</div>
 			<div className="icf-chat-user-input-file-badge-name-block-suffix">
 				{' (Current file)'}
@@ -177,7 +177,7 @@ function BlockBadge({
 						className="icf-chat-user-input-file-badge-name-block-name-icon"
 					/>
 				)}
-				<span>{mentionable.file?.name || 'Unknown File'}</span>
+				<span>{mentionable.file.name || 'Unknown File'}</span>
 			</div>
 			<div className="icf-chat-user-input-file-badge-name-block-suffix">
 				{` (${String(mentionable.startLine)}:${String(mentionable.endLine)})`}

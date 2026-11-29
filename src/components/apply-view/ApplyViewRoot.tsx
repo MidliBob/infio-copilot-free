@@ -56,16 +56,12 @@ export default function ApplyViewRoot({ state, close }: {
 			throw new Error(t('applyView.fileNotFound'))
 		}
 		await app.vault.modify(file, newContent)
-		if (state.onClose) {
-			state.onClose(true)
-		}
+		state.onClose(true)
 		close()
 	}
 
 	const handleReject = async () => {
-		if (state.onClose) {
-			state.onClose(false)
-		}
+		state.onClose(false)
 		close()
 	}
 
@@ -126,7 +122,7 @@ export default function ApplyViewRoot({ state, close }: {
 				</div>
 				<div className="view-header-title-container mod-at-start">
 					<div className="view-header-title">
-						{t('applyView.applyingFile').replace('{{file}}', state?.file ?? '')}
+						{t('applyView.applyingFile').replace('{{file}}', state.file)}
 					</div>
 					<div className="view-actions">
 						<button
@@ -155,7 +151,7 @@ export default function ApplyViewRoot({ state, close }: {
 						<div className="cm-scroller">
 							<div className="cm-sizer">
 								<div className="icf-inline-title">
-									{state?.file
+									{state.file
 										? state.file.replace(/\.[^/.]+$/, '')
 										: ''}
 								</div>
