@@ -583,7 +583,7 @@ export class TransEngine {
 				case 'document': {
 					// 第一步：获取文件元信息
 					const metadataResult = await this.getFileMetadata(filePath);
-					if (metadataResult.success === false) {
+					if (!metadataResult.success) {
 						return {
 							success: false,
 							error: metadataResult.error
@@ -605,7 +605,7 @@ export class TransEngine {
 
 					// 获取文件内容
 					const fileContentResult = await this.getFileContent(filePath);
-					if (fileContentResult.success === false) {
+					if (!fileContentResult.success) {
 						return {
 							success: false,
 							error: fileContentResult.error
@@ -669,12 +669,6 @@ export class TransEngine {
 
 			// 获取转换配置
 			const transformationConfig = TRANSFORMATIONS[transformationType];
-			if (!transformationConfig) {
-				return {
-					success: false,
-					error: t('insights.error.unsupportedTransformation', { type: transformationType })
-				};
-			}
 
 			// 处理文档内容（检查 token 数量并截断）
 			const tokenLimit = maxContentTokens || DocumentProcessor['DEFAULT_MAX_TOKENS'];
@@ -1385,7 +1379,7 @@ export class TransEngine {
 							}
 						})
 
-					} else if (contentItem.type === 'tag') {
+					} else {
 						// 获取标签对应的所有文件
 						const tagFiles = this.getFilesByTag(contentItem.content)
 
@@ -1605,7 +1599,7 @@ export class TransEngine {
 							allItems.push(item);
 						}
 					}
-				} else if (contentItem.type === 'tag') {
+				} else {
 					// 收集标签对应的文件
 					const taggedFiles = this.getFilesByTag(contentItem.content);
 					for (const file of taggedFiles) {

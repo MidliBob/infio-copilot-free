@@ -139,10 +139,6 @@
 		"src/core/rag/rag-engine.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
-		"src/core/transformations/trans-engine.ts": {
-			"@typescript-eslint/no-unnecessary-boolean-literal-compare": 2,
-			"@typescript-eslint/no-unnecessary-condition": 3
-		},
 		"src/database/database-manager.ts": {
 			"sort-imports": 1
 		},
@@ -169,9 +165,6 @@
 		},
 		"src/database/modules/insight/insight-repository.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/database/modules/vector/vector-manager.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 3
 		},
 		"src/embedworker/EmbeddingManager.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1

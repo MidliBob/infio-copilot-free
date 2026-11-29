@@ -190,7 +190,7 @@ export class VectorManager {
 			for (const item of workspace.content) {
 				if (item.type === 'folder') {
 					folders.push(item.content)
-				} else if (item.type === 'tag') {
+				} else {
 					// 获取标签对应的所有文件
 					const tagFiles = getFilesWithTag(item.content, this.app)
 					files.push(...tagFiles)
@@ -1267,30 +1267,28 @@ export class VectorManager {
 	private getWorkspaceScopePaths(workspace: Workspace): string[] {
 		const workspaceFiles = new Set<string>()
 
-		if (workspace) {
-			// 处理工作区中的文件夹和标签
-			for (const item of workspace.content) {
-				if (item.type === 'folder') {
-					const folderPath = item.content
+		// 处理工作区中的文件夹和标签
+		for (const item of workspace.content) {
+			if (item.type === 'folder') {
+				const folderPath = item.content
 
-					// 获取文件夹下的所有文件
-					const files = this.app.vault.getMarkdownFiles().filter(file =>
-						file.path.startsWith(folderPath === '/' ? '' : folderPath + '/')
-					)
+				// 获取文件夹下的所有文件
+				const files = this.app.vault.getMarkdownFiles().filter(file =>
+					file.path.startsWith(folderPath === '/' ? '' : folderPath + '/')
+				)
 
-					// 添加所有文件路径
-					files.forEach(file => {
-						workspaceFiles.add(file.path)
-					})
+				// 添加所有文件路径
+				files.forEach(file => {
+					workspaceFiles.add(file.path)
+				})
 
-				} else if (item.type === 'tag') {
-					// 获取标签对应的所有文件
-					const tagFiles = getFilesWithTag(item.content, this.app)
+			} else {
+				// 获取标签对应的所有文件
+				const tagFiles = getFilesWithTag(item.content, this.app)
 
-					tagFiles.forEach(filePath => {
-						workspaceFiles.add(filePath)
-					})
-				}
+				tagFiles.forEach(filePath => {
+					workspaceFiles.add(filePath)
+				})
 			}
 		}
 
