@@ -60,6 +60,19 @@ Notes:
   and `PGLITE_VERSION` in `scripts/copy-pglite-assets.mjs`.
 - Locales live in `src/lang/locale/*.ts` and are compiled into the bundle
   (no runtime locale files).
+- Inline Web Workers (`*.worker.ts`) are started by
+  `esbuild-plugin-inline-worker` as CLASSIC workers
+  (`new Worker(blobUrl)`, no `type: 'module'`), while the plugin's own
+  worker build defaults to `format: 'esm'`. Any `export` in a worker entry
+  (the typed factories both workers carry for TypeScript) then leaves a
+  trailing `export{...}` in the blob and the worker dies with
+  `Unexpected token 'export'` at start-up — a shipped regression in 1.7.23
+  (pglite) and 1.7.24 (both workers), fixed in 1.7.25. `esbuild.config.mjs`
+  passes `format: 'iife'` to the plugin and `classicWorkerBlobGuard` parses
+  every `node_modules/.cache/esbuild-plugin-inline-worker/*.worker.js`
+  after each build, so a future ESM-format worker fails the build instead of
+  shipping. Keep the typed default export in the worker entry: it is the
+  factory the main thread calls, and the guard covers the build.
 - `scripts/mcp-stdio-unref-patch.js` is a build-time vendor patch wired into
   `esbuild.config.mjs`: MCP SDK 1.30.0 closes stdio transports with an
   unguarded `setTimeout(...).unref()`, which throws in the Obsidian renderer
