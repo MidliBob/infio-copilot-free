@@ -103,6 +103,48 @@ interface TokenizerResult {
 	};
 }
 
+/** transformers.js exposes the tokenizer as a plain callable. */
+type TokenizerCall = (input: string) => Promise<TokenizerResult>;
+
+/** transformers.js exposes feature extraction as a callable for one or many inputs. */
+type FeatureExtractionPipeline = (
+	input: string | string[],
+	options: { pooling: string; normalize: boolean },
+) => Promise<{ data: number[] }[]>;
+
+function isTokenizerCall(value: unknown): value is TokenizerCall {
+	return typeof value === 'function';
+}
+
+function isFeatureExtractionPipeline(value: unknown): value is FeatureExtractionPipeline {
+	return typeof value === 'function';
+}
+
+function isLoadParams(value: WorkerParams): value is LoadParams {
+	return typeof value === 'object' && 'model_key' in value && typeof value.model_key === 'string';
+}
+
+function isEmbedBatchParams(value: WorkerParams): value is EmbedBatchParams {
+	return typeof value === 'object' && 'inputs' in value && Array.isArray(value.inputs);
+}
+
+function isWorkerMessage(value: unknown): value is WorkerMessage {
+	if (typeof value !== 'object' || value === null) {
+		return false;
+	}
+	if (!('id' in value) || typeof value.id !== 'number') {
+		return false;
+	}
+	return 'method' in value && typeof value.method === 'string';
+}
+
+function readMessageId(value: unknown): number | undefined {
+	if (typeof value !== 'object' || value === null || !('id' in value) || typeof value.id !== 'number') {
+		return undefined;
+	}
+	return value.id;
+}
+
 // 全局变量
 // The v3 module is kept in module-level state with its native types
 // (the old globalThis indirection from the v2 era is gone).
@@ -414,12 +456,11 @@ async function unloadModel(): Promise<{ model_unloaded: boolean }> {
 
 async function countTokens(input: string): Promise<{ tokens: number }> {
 	try {
-		if (!tokenizer) {
+		if (!isTokenizerCall(tokenizer)) {
 			throw new Error('Tokenizer not loaded');
 		}
 
-		const tokenizerWithCall = tokenizer as (input: string) => Promise<TokenizerResult>;
-		const { input_ids } = await tokenizerWithCall(input);
+		const { input_ids } = await tokenizer(input);
 		return { tokens: input_ids.data.length };
 
 	} catch (error) {
@@ -468,6 +509,10 @@ async function embedBatch(inputs: EmbedInput[]): Promise<EmbedResult[]> {
 }
 
 async function processBatch(batchInputs: EmbedInput[]): Promise<EmbedResult[]> {
+	if (!isFeatureExtractionPipeline(pipeline)) {
+		throw new Error('Pipeline not loaded');
+	}
+
 	try {
 		// 计算每个输入的 token 数量
 		const tokens = await Promise.all(
@@ -499,7 +544,7 @@ async function processBatch(batchInputs: EmbedInput[]): Promise<EmbedResult[]> {
 		);
 
 		// 生成嵌入向量
-		const pipelineCall = pipeline as (inputs: string[], options: { pooling: string; normalize: boolean }) => Promise<{ data: number[] }[]>;
+		const pipelineCall = pipeline;
 		const resp = await pipelineCall(embedInputs, { pooling: 'mean', normalize: true });
 
 		// 处理结果
@@ -516,8 +561,10 @@ async function processBatch(batchInputs: EmbedInput[]): Promise<EmbedResult[]> {
 		const results = await Promise.all(
 			batchInputs.map(async (item): Promise<EmbedResult> => {
 				try {
-					const pipelineCall = pipeline as (input: string, options: { pooling: string; normalize: boolean }) => Promise<{ data: number[] }[]>;
-					const result = await pipelineCall(item.embed_input, { pooling: 'mean', normalize: true });
+					if (!isFeatureExtractionPipeline(pipeline)) {
+						throw new Error('Pipeline not loaded');
+					}
+					const result = await pipeline(item.embed_input, { pooling: 'mean', normalize: true });
 					const tokenCount = await countTokens(item.embed_input);
 
 					return {
@@ -550,8 +597,10 @@ async function processMessage(data: WorkerMessage): Promise<WorkerResponse> {
 		switch (method) {
 			case 'load': {
 				console.debug('Load method called with params:', params);
-				const loadParams = params as LoadParams;
-				result = await loadModel(loadParams.model_key, loadParams.use_gpu || false);
+				if (!isLoadParams(params)) {
+					throw new Error('Invalid load params');
+				}
+				result = await loadModel(params.model_key, params.use_gpu || false);
 				break;
 			}
 
@@ -567,15 +616,15 @@ async function processMessage(data: WorkerMessage): Promise<WorkerResponse> {
 				}
 
 				// 等待之前的处理完成
-				if (processing_message) {
-					while (processing_message) {
-						await new Promise(resolve => setTimeout(resolve, 100));
-					}
+				while (processing_message) {
+					await new Promise(resolve => setTimeout(resolve, 100));
 				}
 
 				processing_message = true;
-				const embedParams = params as EmbedBatchParams;
-				result = await embedBatch(embedParams.inputs);
+				if (!isEmbedBatchParams(params)) {
+					throw new Error('Invalid embed_batch params');
+				}
+				result = await embedBatch(params.inputs);
 				processing_message = false;
 				break;
 			}
@@ -587,15 +636,15 @@ async function processMessage(data: WorkerMessage): Promise<WorkerResponse> {
 				}
 
 				// 等待之前的处理完成
-				if (processing_message) {
-					while (processing_message) {
-						await new Promise(resolve => setTimeout(resolve, 100));
-					}
+				while (processing_message) {
+					await new Promise(resolve => setTimeout(resolve, 100));
 				}
 
 				processing_message = true;
-				const tokenParams = params as string;
-				result = await countTokens(tokenParams);
+				if (typeof params !== 'string') {
+					throw new Error('Invalid count_tokens params');
+				}
+				result = await countTokens(params);
 				processing_message = false;
 				break;
 			}
@@ -625,7 +674,7 @@ self.addEventListener('message', (event) => {
 		console.debug('Worker received message:', event.data);
 
 		// 验证消息格式
-		if (!event.data || typeof event.data !== 'object') {
+		if (!isWorkerMessage(event.data)) {
 			console.error('Invalid message format received');
 			self.postMessage({
 				id: -1,
@@ -634,13 +683,13 @@ self.addEventListener('message', (event) => {
 			return;
 		}
 
-		const response = await processMessage(event.data as WorkerMessage);
+		const response = await processMessage(event.data);
 		console.debug('Worker sending response:', response);
 		self.postMessage(response);
 	} catch (error) {
 		console.error('Unhandled error in worker message handler:', error);
 		self.postMessage({
-			id: (event.data as { id?: number })?.id || -1,
+			id: readMessageId(event.data) ?? -1,
 			error: `Worker error: ${error instanceof Error ? error.message : 'Unknown error'}`
 		});
 	}
