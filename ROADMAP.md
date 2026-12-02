@@ -750,6 +750,22 @@ en/ru/zh-cn синхронны (~652 ключа).
 > в 1.7.23 падал PGlite-воркер, в 1.7.24 — оба. 1.7.22 была последней
 > рабочей; 1.7.25 — исправленная.
 
+> **Обновление (1.7.26):** второе большое выгорание — пул
+> `no-unnecessary-condition` закрыт полностью (141 → **0**, правило ушло из
+> baseline), общий baseline 318/95 → **159/56** (−159 находок за 12 патчей),
+> тесты 460 (43 suites), ts-suppressions 19.
+> Серия: `McpHub` (26), `ModelProviderSettings` (13),
+> `vector-repository`/`config-schema` (13, заодно `vectorTables` стал
+> `Partial`), `main.desktop` (7), `ApplyViewRoot`/`MentionableBadge`/
+> `LexicalTypeaheadMenuPlugin` (13), diff/search-утилиты (10),
+> `vector-manager`/`trans-engine` (8), тестовые фикстуры (10),
+> пачка прод-файлов (12), `youtube-transcript`/`InlineEdit`/`web-search`
+> (12, JSON-каст заменён валидатором), `embed.worker` (11, вызовы
+> transformers.js через предикаты вместо кастов), хвост 21 файла (21).
+> Следующие цели: `consistent-type-assertions` (42), inline-styles (40),
+> `restrict-plus-operands` (23), `ban-ts-comment` (16 — оставшиеся
+> `nocheck`), `prefer-regexp-exec` (11).
+
 1. **Декларативный Settings API (`getSettingDefinitions`)** — в работе,
    **wave 1 ✅ 1.7.6**. Реальность API: это полный декларативный рендерер
    вкладки для Obsidian **1.13.0+**, и на 1.13+ он ПОЛНОСТЬЮ заменяет

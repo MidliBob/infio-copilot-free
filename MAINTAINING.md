@@ -152,12 +152,15 @@ Planned. Requirements and steps:
   mistake, unfrozen in 1.7.10); the 1.7.21 flip re-enabled both through
   `strictTypeChecked` — their real findings (3 and 0) went into the
   re-frozen baseline. Since the flip the baseline is measured UNDER SNC:
-  **318 findings in 95 files** (the 1.7.21 honest re-freeze was
+  **159 findings in 56 files** (the 1.7.21 honest re-freeze was
   756/137, the pre-flip debt 1891/370; the 1.7.22 burn-down took the
   `no-unsafe-*` aggregate 246 -> 70 and landed at 528/129, the 1.7.23
-  series took it to 44 and the baseline to 490/125, and the sixteen-patch
-  1.7.24 series took the aggregate to 0 and the baseline to 318/95 — each
-  shrink a plain `--update --batch=14`).
+  series took it to 44 and the baseline to 490/125, the sixteen-patch
+  1.7.24 series took the aggregate to 0 and the baseline to 318/95, the
+  1.7.25 hotfix repaired the inline workers without touching the ratchet,
+  and the twelve-patch 1.7.26 series took `no-unnecessary-condition`
+  141 -> 0 and the baseline to 159/56 — each shrink a plain
+  `--update --batch=14`).
   `pnpm run lint` still shows the raw ESLint picture (it is red until the
   debt is burned down — that is expected).
 - Burning down the debt: fix violations in a file/module, then shrink the
@@ -208,7 +211,7 @@ Planned. Requirements and steps:
 - `tsconfig.json` has **`strictNullChecks: true`** (since the 1.7.21 flip;
   the 1.7.20 series burned the 156-error tsc debt down first) — do not
   revert it: `eslint-baseline.json` is frozen UNDER SNC (the 1.7.21
-  re-freeze, re-measured at 318/95 by the 1.7.24 register).
+  re-freeze, re-measured at 159/56 by the 1.7.26 register).
   Flipping back would resurrect ~1150 phantom
   `no-unnecessary-condition` findings against that baseline (the ratchet
   would fail on almost every file), and the two re-enabled rules would
@@ -344,17 +347,18 @@ ones that cannot be fixed by construction are recorded here:
   (CORS) blocks; `requestUrl` bypasses CORS and cannot detect them.
 
 Deliberately deferred to planned releases (the burn-down register; all
-counts are the 1.7.24 baseline, measured UNDER `strictNullChecks`:
-318 total in 95 files): `no-unnecessary-condition` (141 — collapsed from
-1363 in the 1.7.21 re-freeze; the rest is genuine dead-condition debt),
-`consistent-type-assertions` (56), inline-styles (40),
-`restrict-plus-operands` (23), `ban-ts-comment` (16),
+counts are the 1.7.26 baseline, measured UNDER `strictNullChecks`:
+159 total in 56 files): `consistent-type-assertions` (42),
+inline-styles (40), `restrict-plus-operands` (23),
+`ban-ts-comment` (16 — the remaining `nocheck` markers),
 `prefer-regexp-exec` (11), `restrict-template-expressions` (2 — the
 honest SNC drift frozen by the re-freeze),
 `no-unnecessary-boolean-literal-compare` (2, re-enabled in 1.7.21) and
-the small-rule tail. The `no-unsafe-*`/`any` debt is **struck from this
-register**: the sixteen-patch 1.7.24 series burned the last of it (44 → 0,
-`no-explicit-any` 16 → 0), see the history below. `no-useless-default-assignment` is
+the small-rule tail. Two rule pools are **struck from this register**:
+the `no-unsafe-*`/`any` debt (the 1.7.24 series, 44 → 0 and
+`no-explicit-any` 16 → 0) and `no-unnecessary-condition` (the 1.7.26
+series, 141 → 0 — the rule no longer appears in the baseline at all), see
+the history below. `no-useless-default-assignment` is
 active with an empty baseline (any appearance is blocked).
 Done and struck from this register: the declarative Settings API
 (1.7.6–1.7.8), the typescript-eslint v8 / ESLint 9 flat-config migration
@@ -396,12 +400,21 @@ prompt-generator, settings schemas, EmbeddingManager, type-only batch,
 mention/unified, ollama/InsightView/WorkspaceEditModal,
 workspace/search/provider pickers, dead custom-system-prompt removal,
 LexicalMenu, ModelSelect; `eslint-baseline.json` 490/125 → 318/95,
-`ts-suppressions` 26 → 19 markers).
+`ts-suppressions` 26 → 19 markers), then `no-unnecessary-condition` —
+all 141 findings burned by the twelve-patch 1.7.26 series (McpHub,
+ModelProviderSettings, vector repository/schema, main.desktop, three UI
+files, diff/search utils, settings schemes, EmbeddingManager worker,
+prod batch, youtube/InlineEdit/web-search, embed.worker, and the
+21-file tail; `eslint-baseline.json` 318/95 → 159/56). The 1.7.25
+hotfix in between fixed the inline-worker blob format (a 1.7.23
+regression: the plugin's worker build defaulted to ESM while the blob is
+started as a classic worker); see `classicWorkerBlobGuard` in
+`esbuild.config.mjs`.
 Remaining phase-3
 lint work: keep graduating rules as their counters reach zero (next
-candidates: the shrunken 141-finding `no-unnecessary-condition` pool,
-the 56-finding `consistent-type-assertions` pool and the 40 inline-style
-findings), and evaluate
+candidates: the 42-finding `consistent-type-assertions` pool, the
+40 inline-style findings and the 23 `restrict-plus-operands` findings),
+and evaluate
 `eslint-plugin-obsidianmd` (the catalog review set) as a separate tracked
 increment.
 
