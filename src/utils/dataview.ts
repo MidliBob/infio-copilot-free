@@ -102,7 +102,7 @@ export class DataviewManager {
 	 */
 	isDataviewAvailable(): boolean {
 		const api = this.getAPI();
-		return api !== null && api !== undefined;
+		return api !== null;
 	}
 
 	/**

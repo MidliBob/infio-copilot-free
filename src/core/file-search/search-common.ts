@@ -62,7 +62,7 @@ export function formatResults(results: SearchResult[], cwd: string): string {
 	// Group results by file name
 	results.slice(0, MAX_RESULTS).forEach((result) => {
 		const relativeFilePath = path.relative(cwd, result.file)
-		if (!groupedResults[relativeFilePath]) {
+		if (!Object.hasOwn(groupedResults, relativeFilePath)) {
 			groupedResults[relativeFilePath] = []
 		}
 		groupedResults[relativeFilePath].push(result)

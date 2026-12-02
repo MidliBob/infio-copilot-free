@@ -102,7 +102,7 @@ export function getVideoProvider(url: string): VideoProvider | null {
  */
 export function isVideoUrlFromProvider(url: string, provider: VideoProvider): boolean {
 	const pattern = VIDEO_PATTERNS[provider]
-	return pattern ? pattern.test(url) : false
+	return pattern.test(url)
 }
 
 /**

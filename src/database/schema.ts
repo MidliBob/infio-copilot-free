@@ -232,7 +232,7 @@ const createSourceInsightTable = (dimension: number): TableDefinition => {
 }
 
 export const sourceInsightTables = SUPPORT_EMBEDDING_SIMENTION.reduce<
-	Record<number, TableDefinition>
+	Partial<Record<number, TableDefinition>>
 >((acc, dimension) => {
 	acc[dimension] = createSourceInsightTable(dimension)
 	return acc

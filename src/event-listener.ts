@@ -58,7 +58,7 @@ class EventListener implements EventHandler {
       eventListener.transitionToIdleState()
     } else if (settingErrors.size > 0) {
       eventListener.transitionToDisabledInvalidSettingsState();
-    } else if (!settings.autocompleteEnabled) {
+    } else {
       eventListener.transitionToDisabledManualState();
     }
 

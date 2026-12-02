@@ -60,7 +60,7 @@ class PredictingState extends State {
 
 	private async predict(): Promise<void> {
 		const result =
-			await this.context.autocomplete?.fetchPredictions(
+			await this.context.autocomplete.fetchPredictions(
 				this.prefix,
 				this.suffix
 			);

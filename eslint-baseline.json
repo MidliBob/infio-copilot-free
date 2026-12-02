@@ -1,12 +1,6 @@
 {
 	"$comment": "Frozen ESLint error debt per file/rule. Regenerate ONLY with: node scripts/lint-ratchet.mjs --update. See scripts/lint-ratchet.mjs header and MAINTAINING.md.",
 	"files": {
-		"src/ChatView.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/components/chat-view/AssistantMessageActions.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/components/chat-view/CustomModeView.tsx": {
 			"@typescript-eslint/consistent-type-assertions": 1
 		},
@@ -44,9 +38,6 @@
 		"src/components/chat-view/chat-input/LexicalContentEditable.tsx": {
 			"no-inline-styles/no-inline-styles": 1
 		},
-		"src/components/chat-view/chat-input/PromptInputWithActions.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/components/chat-view/chat-input/SearchModeSelect.tsx": {
 			"sort-imports": 1
 		},
@@ -54,7 +45,6 @@
 			"no-inline-styles/no-inline-styles": 1
 		},
 		"src/components/chat-view/chat-input/plugins/command/CreateCommandPopoverPlugin.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 1,
 			"no-inline-styles/no-inline-styles": 1
 		},
 		"src/components/chat-view/chat-input/plugins/mention/MentionPlugin.tsx": {
@@ -75,14 +65,8 @@
 			"@typescript-eslint/no-unnecessary-template-expression": 1,
 			"@typescript-eslint/no-unnecessary-type-assertion": 1
 		},
-		"src/core/autocomplete/index.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/core/autocomplete/pre-processors/data-view-remover.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
-		},
-		"src/core/autocomplete/states/predicting-state.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/core/autocomplete/utils.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
@@ -92,14 +76,10 @@
 		},
 		"src/core/diff/strategies/new-unified/edit-strategies.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1,
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
 		"src/core/diff/strategies/search-replace.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 4
-		},
-		"src/core/file-search/search-common.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/core/llm/ollama.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
@@ -120,9 +100,6 @@
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
-		"src/core/rag/rag-engine.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/database/database-manager.ts": {
 			"sort-imports": 1
 		},
@@ -133,27 +110,17 @@
 			"@typescript-eslint/prefer-regexp-exec": 2
 		},
 		"src/database/json/command/CommandManager.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1,
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
 		"src/database/json/custom-mode/CustomModeManager.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1,
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
 		"src/database/modules/insight/insight-manager.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2,
 			"@typescript-eslint/no-non-null-assertion": 2
 		},
-		"src/database/modules/insight/insight-repository.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/event-listener.ts": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/hooks/use-chat-history.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1
+			"@typescript-eslint/ban-ts-comment": 1
 		},
 		"src/main.mobile.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
@@ -165,12 +132,10 @@
 			"@typescript-eslint/ban-ts-comment": 1
 		},
 		"src/render-plugin/render-surgestion-plugin.ts": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1
+			"@typescript-eslint/ban-ts-comment": 1
 		},
 		"src/render-plugin/states.ts": {
-			"@typescript-eslint/ban-ts-comment": 1,
-			"@typescript-eslint/no-unnecessary-condition": 1
+			"@typescript-eslint/ban-ts-comment": 1
 		},
 		"src/render-plugin/types.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
@@ -180,8 +145,7 @@
 		},
 		"src/settings/SettingTab.tsx": {
 			"@typescript-eslint/ban-ts-comment": 6,
-			"@typescript-eslint/consistent-type-assertions": 4,
-			"@typescript-eslint/no-unnecessary-condition": 1
+			"@typescript-eslint/consistent-type-assertions": 4
 		},
 		"src/settings/components/CheckBoxSettingItem.tsx": {
 			"@typescript-eslint/unbound-method": 1
@@ -201,12 +165,6 @@
 			"@typescript-eslint/unbound-method": 1,
 			"no-inline-styles/no-inline-styles": 3
 		},
-		"src/settings/declarative.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/utils/dataview.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/utils/extract-text.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
@@ -222,12 +180,8 @@
 		"src/utils/open-settings-modal.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2
 		},
-		"src/utils/parse-icf-block.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
 		"src/utils/video-detector.ts": {
-			"@typescript-eslint/consistent-type-assertions": 2,
-			"@typescript-eslint/no-unnecessary-condition": 1
+			"@typescript-eslint/consistent-type-assertions": 2
 		}
 	}
 }

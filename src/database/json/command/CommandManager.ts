@@ -44,7 +44,7 @@ export class CommandManager extends AbstractJsonRepository<
 			'id' | 'createdAt' | 'updatedAt' | 'schemaVersion'
 		>,
 	): Promise<Command> {
-		if (command.name !== undefined && command.name.length === 0) {
+		if (command.name.length === 0) {
 			throw new EmptyCommandNameException()
 		}
 

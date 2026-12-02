@@ -68,7 +68,7 @@ export function applyContextMatching(hunk: Hunk, content: string[], matchPositio
 			})
 
 			newResult.push(...lines)
-		} else if (change.type === "remove") {
+		} else {
 			// Handle multi-line removes by incrementing sourceIndex for each line
 			const removedLines = change.content.split("\n").length
 			sourceIndex += removedLines

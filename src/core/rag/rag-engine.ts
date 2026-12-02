@@ -494,7 +494,7 @@ export class RAGEngine {
 					)
 					
 					files.push(...folderFiles.map(file => file.path))
-				} else if (item.type === 'tag') {
+				} else {
 					// 获取标签对应的所有文件
 					const tagFiles = getFilesWithTag(item.content, this.app)
 					files.push(...tagFiles)

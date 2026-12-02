@@ -232,12 +232,7 @@ class AutoComplete implements AutocompleteService {
 		if (context === Context.MathBlock) {
 			return this.systemMessage + "\n\n" + "The <mask/> is located in a math block. Your answer must only contain LaTeX code that captures the math discussed in the surrounding text. No text or explaination only LaTex math code.";
 		}
-		if (context === Context.TaskList) {
-			return this.systemMessage + "\n\n" + "The <mask/> is located in a task list. Your answer must include one or more (sub)tasks that are logical given the other tasks and the surrounding text.";
-		}
-
-
-		return this.systemMessage;
+		return this.systemMessage + "\n\n" + "The <mask/> is located in a task list. Your answer must include one or more (sub)tasks that are logical given the other tasks and the surrounding text.";
 
 	}
 

@@ -189,7 +189,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * comments have no `value`, and the guard makes that explicit.
  */
 function firstChildText(element: P5Element): string | undefined {
-	const first: P5ChildNode | undefined = element.childNodes[0]
+	const first = element.childNodes.at(0)
 	return first !== undefined && isTextNode(first) ? first.value : undefined
 }
 

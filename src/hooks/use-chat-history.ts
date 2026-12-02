@@ -7,7 +7,7 @@ import { useSettings } from '../contexts/SettingsContext'
 import { ChatManager } from '../database/json/chat/ChatManager'
 import { deserializeChatMessage, serializeChatMessage } from '../database/json/utils'
 import { WorkspaceManager } from '../database/json/workspace/WorkspaceManager'
-import { ChatConversationMeta, ChatMessage, ChatUserMessage } from '../types/chat'
+import { ChatConversationMeta, ChatMessage } from '../types/chat'
 
 type UseChatHistory = {
 	createOrUpdateConversation: (
@@ -56,7 +56,7 @@ export function useChatHistory(): UseChatHistory {
 							messages: serializedMessages,
 						})
 					} else {
-						const firstUserMessage = messages.find((v) => v.role === 'user') as ChatUserMessage
+						const firstUserMessage = messages.find((v) => v.role === 'user')
 
 						await chatManager.createChat({
 							id,

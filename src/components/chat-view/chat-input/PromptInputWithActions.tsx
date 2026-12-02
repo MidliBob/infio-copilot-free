@@ -244,7 +244,7 @@ const PromptInputWithActions = forwardRef<ChatUserInputRef, ChatUserInputProps>(
 		}
 
 		const handleSubmit = (options: { useVaultSearch?: boolean } = {}) => {
-			const content = editorRef.current?.getEditorState()?.toJSON()
+			const content = editorRef.current?.getEditorState().toJSON()
 			if (content) {
 				onSubmit(content, options.useVaultSearch)
 			}

@@ -33,7 +33,7 @@ const RenderSuggestionPlugin = () =>
             InlineSuggestionState
           );
 
-          if (suggestion !== null && suggestion !== undefined) {
+          if (suggestion !== null) {
             this.suggestion = suggestion;
           }
 

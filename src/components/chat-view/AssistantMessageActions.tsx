@@ -51,7 +51,7 @@ function LLMResponesInfoButton({ message }: { message: ChatAssistantMessage }) {
 
   useEffect(() => {
     async function calculateCost() {
-      if (!message.metadata?.model || !message.metadata?.usage) {
+      if (!message.metadata?.model || !message.metadata.usage) {
         setCost(0);
         return;
       }

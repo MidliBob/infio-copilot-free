@@ -265,7 +265,7 @@ export class InfioSettingTab extends PluginSettingTab {
 					.addOption('none', t('settings.ChatBehavior.none'))
 					.addOption('current-file', t('settings.ChatBehavior.currentFile'))
 					.addOption('vault', t('settings.ChatBehavior.vault'))
-					.setValue(this.plugin.settings.defaultMention || 'none')
+					.setValue(this.plugin.settings.defaultMention)
 					.onChange(async (value) => {
 						await this.plugin.setSettings({
 							...this.plugin.settings,

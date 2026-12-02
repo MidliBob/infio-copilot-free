@@ -49,7 +49,7 @@ export class CustomModeManager extends AbstractJsonRepository<
 			'id' | 'slug' | 'createdAt' | 'updatedAt' | 'schemaVersion'
 		>,
 	): Promise<CustomMode> {
-		if (customMode.name !== undefined && customMode.name.length === 0) {
+		if (customMode.name.length === 0) {
 			throw new EmptyCustomModeNameException()
 		}
 

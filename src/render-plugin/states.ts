@@ -27,7 +27,7 @@ export const InlineSuggestionState = StateField.define<OptionalSuggestion>({
 		);
 
 		if (
-			inlineSuggestion?.value?.doc !== undefined
+			inlineSuggestion !== undefined && inlineSuggestion.value.doc !== null
 		) {
 			return inlineSuggestion.value.suggestion;
 		}

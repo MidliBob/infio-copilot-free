@@ -130,9 +130,6 @@ export function writeSettingPath(
 			return value
 		}
 		const part = parts[index]
-		if (part === undefined) {
-			return value
-		}
 		const next: Record<string, unknown> = isRecord(base) ? { ...base } : {}
 		next[part] = setIn(next[part], index + 1)
 		return next

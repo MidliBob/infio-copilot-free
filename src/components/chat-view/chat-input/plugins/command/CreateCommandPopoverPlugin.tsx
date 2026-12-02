@@ -30,7 +30,6 @@ export default function CreateCommandPopoverPlugin({
   const getSelectedSerializedNodes = useCallback(():
     | BaseSerializedNode[]
     | null => {
-    if (!editor) return null
     let selectedNodes: BaseSerializedNode[] | null = null
     editor.update(() => {
       const selection = $getSelection()
