@@ -90,9 +90,9 @@ describe('McpSettingsSchema', () => {
 		})
 		expect(result.success).toBe(true)
 		if (!result.success) return
-		expect(result.data.mcpServers['filesystem']?.type).toBe('stdio')
-		expect(result.data.mcpServers['remote']?.type).toBe('streamableHttp')
-		expect(result.data.mcpServers['legacy']?.type).toBe('sse')
+		expect(result.data.mcpServers['filesystem'].type).toBe('stdio')
+		expect(result.data.mcpServers['remote'].type).toBe('streamableHttp')
+		expect(result.data.mcpServers['legacy'].type).toBe('sse')
 	})
 
 	it('fails the whole file when one server config is invalid', () => {

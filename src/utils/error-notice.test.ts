@@ -104,7 +104,7 @@ beforeAll(() => {
 })
 
 function lastNotice(): MockNoticeRecord {
-	const record = mockCreatedNotices[mockCreatedNotices.length - 1]
+	const record = mockCreatedNotices.at(-1)
 	if (record === undefined) {
 		throw new Error('no Notice was constructed')
 	}

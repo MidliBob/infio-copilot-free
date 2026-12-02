@@ -63,9 +63,6 @@
 		"src/components/chat-view/chat-input/plugins/on-mutation/OnMutationPlugin.tsx": {
 			"@typescript-eslint/consistent-type-assertions": 2
 		},
-		"src/components/chat-view/chat-input/utils/editor-state-to-plain-text.test.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1
-		},
 		"src/components/chat-view/chat-input/utils/editor-state-to-plain-text.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
 		},
@@ -124,9 +121,6 @@
 		"src/core/mcp/McpServerManager.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
 		},
-		"src/core/mcp/config-schema.test.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 3
-		},
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
@@ -164,9 +158,6 @@
 			"@typescript-eslint/no-non-null-assertion": 2
 		},
 		"src/database/modules/insight/insight-repository.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/embedworker/EmbeddingManager.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/embedworker/embed.worker.ts": {
@@ -233,16 +224,10 @@
 			"@typescript-eslint/unbound-method": 1,
 			"no-inline-styles/no-inline-styles": 3
 		},
-		"src/settings/declarative.test.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 4
-		},
 		"src/settings/declarative.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/utils/dataview.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/utils/error-notice.test.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
 		"src/utils/extract-text.ts": {

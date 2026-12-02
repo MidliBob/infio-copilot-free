@@ -98,7 +98,7 @@ describe('buildSettingDefinitions', () => {
 
 	it('renders the About banner as a non-searchable render row at the top', () => {
 		const defs = buildSettingDefinitions(makeHost().host)
-		const about = defs[0]
+		const about = defs.at(0)
 		if (!about || !('render' in about) || typeof about.render !== 'function') {
 			throw new Error('expected a render definition at index 0')
 		}
@@ -108,7 +108,7 @@ describe('buildSettingDefinitions', () => {
 
 	it('migrates Model parameters to a page of five native number controls on dotted keys', () => {
 		const defs = buildSettingDefinitions(makeHost().host)
-		const page = defs[2]
+		const page = defs.at(2)
 		if (!page || !isPage(page)) {
 			throw new Error('expected the Model parameters page at index 2')
 		}
@@ -139,13 +139,13 @@ describe('buildSettingDefinitions', () => {
 
 	it('migrates Chat behavior to a native dropdown with the exact legacy options', () => {
 		const defs = buildSettingDefinitions(makeHost().host)
-		const group = defs[4]
+		const group = defs.at(4)
 		if (!group || !('type' in group) || group.type !== 'group') {
 			throw new Error('expected the Chat behavior group at index 4')
 		}
 		const items = group.items ?? []
 		expect(items).toHaveLength(1)
-		const item = items[0]
+		const item = items.at(0)
 		if (!item || !('control' in item) || !item.control || item.control.type !== 'dropdown') {
 			throw new Error('expected a dropdown control')
 		}

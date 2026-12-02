@@ -69,7 +69,7 @@ jest.mock('../utils/logger')
 import { EmbeddingManager } from './EmbeddingManager'
 
 function lastWorker(): MockWorkerRecord {
-	const worker = mockWorkers[mockWorkers.length - 1]
+	const worker = mockWorkers.at(-1)
 	if (worker === undefined) {
 		throw new Error('No worker instance was created')
 	}
