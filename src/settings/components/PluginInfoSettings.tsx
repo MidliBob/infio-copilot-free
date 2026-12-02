@@ -17,7 +17,6 @@ export default function PluginInfoSettings({
 	author,
 	authorUrl
 }: PluginInfoSettingsProps) {
-	const isPro = false; // this is must be false
 	// Convert SVG string to data URL for proper display
 	const logoDataUrl = `data:image/svg+xml;base64,${btoa(getInfioLogoSvg())}`;
 
@@ -32,8 +31,8 @@ export default function PluginInfoSettings({
 					<div className="plugin-title-info">
 						<h1 className="plugin-name">Infio</h1>
 						<div className="plugin-badges">
-							<span className={`version-type-badge ${isPro ? 'pro' : 'community'}`}>
-								{isPro ? 'Pro' : 'community'}
+							<span className="version-type-badge community">
+								community
 							</span>
 							<span className="version-number">v{pluginVersion}</span>
 						</div>

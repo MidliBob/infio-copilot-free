@@ -2,7 +2,7 @@ import { LLMModel } from '../types/llm/model'
 import { ResponseUsage } from '../types/llm/response'
 import { InfioSettings } from '../types/settings'
 
-import { GetProviderModels } from './api'
+import { GetProviderModels, ModelInfo } from './api'
 
 // Returns the cost in dollars. Returns null if the model is not supported.
 export const calculateLLMCost = async ({
@@ -15,11 +15,10 @@ export const calculateLLMCost = async ({
 	settings?: InfioSettings
 }): Promise<number | null> => {
 	const providerModels = await GetProviderModels(model.provider, settings)
-	if (!providerModels) {
-		return null
-	}
-	const modelInfo = providerModels[model.modelId]
-	if (!modelInfo) {
+	const modelInfo: ModelInfo | undefined = Object.hasOwn(providerModels, model.modelId)
+		? providerModels[model.modelId]
+		: undefined
+	if (modelInfo === undefined) {
 		return null
 	}
 	if (modelInfo.inputPrice === undefined || modelInfo.outputPrice === undefined) {

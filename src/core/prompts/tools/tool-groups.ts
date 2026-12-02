@@ -50,6 +50,14 @@ export const TOOL_GROUPS: Record<string, ToolGroupConfig> = {
 export type ToolGroup = keyof typeof TOOL_GROUPS
 
 // Tools that are always available to all modes
+/**
+ * `TOOL_GROUPS` is a Record, but a stored mode can name a group this build does
+ * not know; probe membership instead of relying on a truthy lookup.
+ */
+export function hasToolGroup(groupName: string): boolean {
+	return Boolean(Object.prototype.hasOwnProperty.call(TOOL_GROUPS, groupName))
+}
+
 export const ALWAYS_AVAILABLE_TOOLS = [
 	"ask_followup_question",
 	"attempt_completion",

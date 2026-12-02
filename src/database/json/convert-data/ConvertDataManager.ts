@@ -109,7 +109,7 @@ export class ConvertDataManager extends AbstractJsonRepository<
 	 */
 	public async findById(id: string): Promise<ConvertData | null> {
 		const allMetadata = await this.listMetadata()
-		const targetMetadata = allMetadata.find((meta) => meta?.id === id)
+		const targetMetadata = allMetadata.find((meta) => meta.id === id)
 
 		if (!targetMetadata) return null
 
@@ -163,8 +163,6 @@ export class ConvertDataManager extends AbstractJsonRepository<
 		const allMetadata = await this.listMetadata()
 		const allConvertData = await Promise.all(
 			allMetadata.map(async (meta) => {
-				if (!meta) return null
-				
 				const fileName = `${meta.md5Hash}.json`
 				
 				try {

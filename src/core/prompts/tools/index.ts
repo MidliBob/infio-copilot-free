@@ -17,14 +17,14 @@ import { getSearchAndReplaceDescription } from "./search-and-replace"
 import { getSearchFilesDescription } from "./search-files"
 import { getSearchWebDescription } from "./search-web"
 import { getSwitchModeDescription } from "./switch-mode"
-import { ALWAYS_AVAILABLE_TOOLS, TOOL_GROUPS } from "./tool-groups"
+import { ALWAYS_AVAILABLE_TOOLS, TOOL_GROUPS, hasToolGroup } from "./tool-groups"
 import { ToolArgs } from "./types"
 import { getUseMcpToolDescription } from "./use-mcp-tool"
 import { getWriteToFileDescription } from "./write-to-file"
 import { logger } from '../../../utils/logger'
 
 // Map of tool names to their description functions
-const toolDescriptionMap: Record<string, (args: ToolArgs) => string | undefined> = {
+const toolDescriptionMap: Partial<Record<string, (args: ToolArgs) => string | undefined>> = {
 	read_file: (args) => getReadFileDescription(args),
 	write_to_file: (args) => getWriteToFileDescription(args),
 	search_files: (args) => getSearchFilesDescription(args),
@@ -77,7 +77,7 @@ export function getToolDescriptionsForMode(
 		const groupName = getGroupName(groupEntry)
 		const toolGroup = TOOL_GROUPS[groupName]
 		logger.debug("toolGroup", toolGroup)
-		if (toolGroup) {
+		if (hasToolGroup(groupName)) {
 			toolGroup.tools.forEach((tool) => {
 				if (isToolAllowedForMode(tool, mode, customModes ?? [], experiments ?? {})) {
 					tools.add(tool)

@@ -124,12 +124,6 @@
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
-		"src/core/prompts/tools/index.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2
-		},
-		"src/core/rag/embedding-dimension.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2
-		},
 		"src/core/rag/rag-engine.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
 		},
@@ -145,9 +139,6 @@
 		"src/database/json/command/CommandManager.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1,
 			"@typescript-eslint/prefer-regexp-exec": 1
-		},
-		"src/database/json/convert-data/ConvertDataManager.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2
 		},
 		"src/database/json/custom-mode/CustomModeManager.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1,
@@ -174,9 +165,6 @@
 		},
 		"src/main.mobile.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
-		},
-		"src/main.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2
 		},
 		"src/render-plugin/completion-key-watcher.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
@@ -208,9 +196,6 @@
 		},
 		"src/settings/components/FewShotExampleSettings.tsx": {
 			"no-inline-styles/no-inline-styles": 22
-		},
-		"src/settings/components/PluginInfoSettings.tsx": {
-			"@typescript-eslint/no-unnecessary-condition": 2
 		},
 		"src/settings/components/SliderSettingsItem.tsx": {
 			"@typescript-eslint/restrict-plus-operands": 1
@@ -247,9 +232,6 @@
 		},
 		"src/utils/parse-icf-block.ts": {
 			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/utils/price-calculator.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2
 		},
 		"src/utils/video-detector.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2,

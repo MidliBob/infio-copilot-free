@@ -28,7 +28,7 @@ async function probeDimension(embeddingModel: EmbeddingModel): Promise<number> {
 			`Failed to detect the embedding dimension of model "${embeddingModel.id}": ${error instanceof Error ? error.message : String(error)}`
 		)
 	}
-	const dimension = vec?.length ?? 0
+	const dimension = vec.length
 	if (dimension <= 0) {
 		throw new Error(`Model "${embeddingModel.id}" returned an empty embedding; cannot determine its dimension.`)
 	}
