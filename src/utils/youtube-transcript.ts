@@ -22,6 +22,41 @@ interface CaptionTrack {
 	baseUrl: string
 }
 
+/**
+ * YouTube embeds the caption tracklist as JSON inside the watch page. Validate
+ * the two fields this module reads instead of asserting the parsed shape.
+ */
+function readCaptionTracks(value: unknown): CaptionTrack[] | undefined {
+	const player = readRecordField(value, 'playerCaptionsTracklistRenderer')
+	if (player === undefined) {
+		return undefined
+	}
+	const tracks = readRecordField(player, 'captionTracks')
+	if (!Array.isArray(tracks)) {
+		return undefined
+	}
+	const result: CaptionTrack[] = []
+	for (const track of tracks) {
+		const languageCode = readRecordField(track, 'languageCode')
+		const baseUrl = readRecordField(track, 'baseUrl')
+		if (typeof languageCode !== 'string' || typeof baseUrl !== 'string') {
+			return undefined
+		}
+		result.push({ languageCode, baseUrl })
+	}
+	return result
+}
+
+/** Narrows a value to a plain object, so its fields can be read as `unknown`. */
+function isRecordValue(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null
+}
+
+/** Reads one field of a possibly-missing object as `unknown`. */
+function readRecordField(value: unknown, key: string): unknown {
+	return isRecordValue(value) ? value[key] : undefined
+}
+
 export class YoutubeTranscriptError extends Error {
 	constructor(message: string) {
 		super(`[YoutubeTranscript] 🚨 ${message}`)
@@ -120,43 +155,40 @@ export class YoutubeTranscript {
 			throw new YoutubeTranscriptDisabledError(videoId)
 		}
 
-		const captions = (() => {
+		const captionTracks = (() => {
 			try {
-				const parsed = JSON.parse(
+				const parsed: unknown = JSON.parse(
 					splittedHTML[1].split(',"videoDetails')[0].replace('\n', ''),
-				) as { playerCaptionsTracklistRenderer?: { captionTracks: CaptionTrack[] } }
-				return parsed.playerCaptionsTracklistRenderer
+				)
+				return readCaptionTracks(parsed)
 			} catch {
 				return undefined
 			}
 		})()
 
-		if (!captions) {
+		if (!captionTracks) {
 			throw new YoutubeTranscriptDisabledError(videoId)
 		}
 
-		if (!('captionTracks' in captions)) {
+		if (captionTracks.length === 0) {
 			throw new YoutubeTranscriptNotAvailableError(videoId)
 		}
 
+		const requestedLang = config?.lang
 		if (
-			config?.lang &&
-			!captions.captionTracks.some(
-				(track) => track.languageCode === config?.lang,
-			)
+			requestedLang &&
+			!captionTracks.some((track) => track.languageCode === requestedLang)
 		) {
 			throw new YoutubeTranscriptNotAvailableLanguageError(
-				config?.lang,
-				captions.captionTracks.map((track) => track.languageCode),
+				requestedLang,
+				captionTracks.map((track) => track.languageCode),
 				videoId,
 			)
 		}
 
-		const transcriptTrack = config?.lang
-			? captions.captionTracks.find(
-				(track) => track.languageCode === config?.lang,
-			)
-			: captions.captionTracks[0]
+		const transcriptTrack = requestedLang
+			? captionTracks.find((track) => track.languageCode === requestedLang)
+			: captionTracks[0]
 		if (transcriptTrack === undefined) {
 			throw new YoutubeTranscriptNotAvailableError(videoId)
 		}
@@ -180,7 +212,7 @@ export class YoutubeTranscript {
 				text: result[3],
 				duration: parseFloat(result[2]),
 				offset: parseFloat(result[1]),
-				lang: config?.lang ?? captions.captionTracks[0].languageCode,
+				lang: config?.lang ?? captionTracks[0].languageCode,
 			})),
 		}
 	}

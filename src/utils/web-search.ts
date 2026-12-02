@@ -49,7 +49,7 @@ function cosineSimilarity(vecA: number[], vecB: number[]): number {
 
 /** Trims a user-provided YaCy peer URL and falls back to the local default. */
 export function normalizeYacyBaseUrl(baseUrl: string): string {
-	const trimmed = (baseUrl ?? '').trim().replace(/\/+$/, '');
+	const trimmed = baseUrl.trim().replace(/\/+$/, '');
 	return trimmed.length > 0 ? trimmed : DEFAULT_YACY_BASE_URL;
 }
 
@@ -89,7 +89,7 @@ export async function yacySearch(query: string, baseUrl: string): Promise<Search
 
 /** Trims a user-provided SearXNG instance URL and falls back to the local default. */
 export function normalizeSearxngBaseUrl(baseUrl: string): string {
-	const trimmed = (baseUrl ?? '').trim().replace(/\/+$/, '');
+	const trimmed = baseUrl.trim().replace(/\/+$/, '');
 	return trimmed.length > 0 ? trimmed : DEFAULT_SEARXNG_BASE_URL;
 }
 
@@ -277,7 +277,7 @@ export async function fetchUrlsContent(urls: string[]): Promise<string> {
 
 		Promise.all(results).then((texts) => {
 			resolve(texts.join('\n\n'));
-		}).catch((error) => {
+		}).catch((error: unknown) => {
 			logger.error('fetch urls content error', error);
 			resolve('fetch urls content error'); // even if error, return some content
 		});

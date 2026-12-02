@@ -10,6 +10,7 @@ import { GetProviderModelIds } from '../../utils/api';
 import { ApplyEditToFile } from '../../utils/apply';
 import { removeAITags } from '../../utils/content-filter';
 import { PromptGenerator } from '../../utils/prompt-generator';
+import { extractErrorMessage } from '../../utils/error-notice'
 import { logger } from '../../utils/logger'
 
 type InlineEditProps = {
@@ -86,8 +87,7 @@ const ControlArea: React.FC<ControlAreaProps> = ({
 				const models = await GetProviderModelIds(settings.chatModelProvider, settings);
 				setProviderModels(models);
 			} catch (err) {
-				const error = err as Error;
-				logger.error(t("inlineEdit.fetchModelsError"), error.message);
+				logger.error(t("inlineEdit.fetchModelsError"), extractErrorMessage(err));
 			}
 		};
 		void fetchModels();
@@ -201,11 +201,6 @@ export const InlineEdit: React.FC<InlineEditProps> = ({
 				provider: settings.chatModelProvider,
 				modelId: settings.chatModelId,
 			};
-			if (!chatModel) {
-				setIsSubmitting(false);
-				throw new Error(t("inlineEdit.invalidChatModel"));
-			}
-
 			const from = editor.getCursor("from");
 			const to = editor.getCursor("to");
 			const defaultStartLine = from.line + 1;
@@ -248,19 +243,13 @@ export const InlineEdit: React.FC<InlineEditProps> = ({
 			);
 			const finalContent = parsedBlock?.content || response_content;
 
-			if (!activeFile || !(activeFile.path && typeof activeFile.path === 'string')) {
-				setIsSubmitting(false);
-				throw new Error(t("inlineEdit.invalidActiveFile"));
-			}
-
 			let fileContent: string;
 			try {
 				fileContent = await plugin.app.vault.cachedRead(activeFile);
 				// 清理null字节，防止PostgreSQL UTF8编码错误
 				fileContent = fileContent.replace(/\0/g, '');
 			} catch (err) {
-				const error = err as Error;
-				logger.error(t("inlineEdit.readFileError"), error.message);
+				logger.error(t("inlineEdit.readFileError"), extractErrorMessage(err));
 				setIsSubmitting(false);
 				return;
 			}
@@ -291,8 +280,7 @@ export const InlineEdit: React.FC<InlineEditProps> = ({
 				},
 			});
 		} catch (err) {
-			const error = err as Error;
-			logger.error(t("inlineEdit.inlineEditError"), error.message);
+			logger.error(t("inlineEdit.inlineEditError"), extractErrorMessage(err));
 		} finally {
 			setIsSubmitting(false);
 		}

@@ -66,10 +66,6 @@
 		"src/components/chat-view/chat-input/utils/editor-state-to-plain-text.ts": {
 			"@typescript-eslint/consistent-type-assertions": 1
 		},
-		"src/components/inline-edit/InlineEdit.tsx": {
-			"@typescript-eslint/consistent-type-assertions": 3,
-			"@typescript-eslint/no-unnecessary-condition": 2
-		},
 		"src/components/modals/ImageSelectorModal.tsx": {
 			"@typescript-eslint/prefer-regexp-exec": 1,
 			"no-inline-styles/no-inline-styles": 1
@@ -236,14 +232,6 @@
 		"src/utils/video-detector.ts": {
 			"@typescript-eslint/consistent-type-assertions": 2,
 			"@typescript-eslint/no-unnecessary-condition": 1
-		},
-		"src/utils/web-search.ts": {
-			"@typescript-eslint/no-unnecessary-condition": 2,
-			"@typescript-eslint/use-unknown-in-catch-callback-variable": 1
-		},
-		"src/utils/youtube-transcript.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unnecessary-condition": 3
 		}
 	}
 }
