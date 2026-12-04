@@ -21,42 +21,60 @@ function toPath(path: string): string[] {
 
 type Obj = Record<string, unknown>
 
+/** Narrows to an indexable object; arrays count as objects, like in lodash. */
+export function isObject(value: unknown): value is Obj {
+	return value !== null && typeof value === 'object'
+}
+
+/** Reads one field of a possibly-missing object as `unknown`. */
+function readField(value: unknown, key: string): unknown {
+	return isObject(value) ? value[key] : undefined
+}
+
 export function has(object: unknown, path: string): boolean {
 	let current: unknown = object
 	for (const key of toPath(path)) {
-		if (current === null || typeof current !== 'object' || !(key in (current as Obj))) {
+		if (!isObject(current) || !(key in current)) {
 			return false
 		}
-		current = (current as Obj)[key]
+		current = current[key]
 	}
 	return true
 }
 
-export function get<T = unknown>(object: unknown, path: string): T | undefined {
+export function get(object: unknown, path: string): unknown {
 	let current: unknown = object
 	for (const key of toPath(path)) {
-		if (current === null || typeof current !== 'object') {
+		if (!isObject(current)) {
 			return undefined
 		}
-		current = (current as Obj)[key]
+		current = current[key]
 	}
-	return current as T
+	return current
 }
 
 export function set(object: unknown, path: string, value: unknown): void {
 	const keys = toPath(path)
-	if (keys.length === 0 || object === null || typeof object !== 'object') {
+	if (keys.length === 0 || !isObject(object)) {
 		return
 	}
-	let current = object as Obj
+	let current: Obj = object
 	for (const key of keys.slice(0, -1)) {
-		const next: unknown = current[key]
-		if (next === null || typeof next !== 'object') {
-			current[key] = {}
+		const next = current[key]
+		if (isObject(next)) {
+			current = next
+		} else {
+			const container: Obj = {}
+			current[key] = container
+			// Follow an accessor that replaced the value, like the old read-back.
+			const stored = current[key]
+			current = isObject(stored) ? stored : container
 		}
-		current = current[key] as Obj
 	}
-	current[keys[keys.length - 1]] = value
+	const last = keys.at(-1)
+	if (last !== undefined) {
+		current[last] = value
+	}
 }
 
 export function unset(object: unknown, path: string): void {
@@ -66,13 +84,14 @@ export function unset(object: unknown, path: string): void {
 	}
 	let current: unknown = object
 	for (const key of keys.slice(0, -1)) {
-		if (current === null || typeof current !== 'object') {
+		if (!isObject(current)) {
 			return
 		}
-		current = (current as Obj)[key]
+		current = current[key]
 	}
-	if (current !== null && typeof current === 'object') {
-		delete (current as Obj)[keys[keys.length - 1]]
+	const last = keys.at(-1)
+	if (isObject(current) && last !== undefined) {
+		Reflect.deleteProperty(current, last)
 	}
 }
 
@@ -100,11 +119,6 @@ export function isString(value: unknown): value is string {
 	return typeof value === 'string'
 }
 
-/** Lodash semantics: arrays and plain objects both count as objects. */
-export function isObject(value: unknown): value is Obj {
-	return value !== null && typeof value === 'object'
-}
-
 export function isEqual(a: unknown, b: unknown): boolean {
 	if (a === b) {
 		return true
@@ -119,19 +133,22 @@ export function isEqual(a: unknown, b: unknown): boolean {
 		return false
 	}
 	if (aIsArray && bIsArray) {
-		const left = a as unknown[]
-		const right = b as unknown[]
+		const left = a
+		const right = b
 		return left.length === right.length && left.every((item, i) => isEqual(item, right[i]))
 	}
-	const leftKeys = Object.keys(a as Obj)
-	const rightKeys = Object.keys(b as Obj)
+	if (!isObject(a) || !isObject(b)) {
+		return false
+	}
+	const leftKeys = Object.keys(a)
+	const rightKeys = Object.keys(b)
 	if (leftKeys.length !== rightKeys.length) {
 		return false
 	}
 	return leftKeys.every(
 		(key) =>
 			Object.prototype.hasOwnProperty.call(b, key) &&
-			isEqual((a as Obj)[key], (b as Obj)[key]),
+			isEqual(readField(a, key), readField(b, key)),
 	)
 }
 
@@ -139,18 +156,29 @@ export interface DebounceOptions {
 	maxWait?: number
 }
 
+export type Debounced<A extends unknown[], R> = ((
+	...args: A
+) => Promise<Awaited<R> | undefined>) & { cancel: () => void }
+
 /**
- * Trailing-edge debounce with optional maxWait, mirroring the lodash API
- * surface used by the plugin (call + cancel).
+ * Trailing-edge debounce with optional maxWait. The returned callable resolves
+ * with the last invocation's result, or `undefined` when cancelled or when the
+ * callback throws; `cancel` drops the pending call without invoking it.
  */
 export function debounce<A extends unknown[], R>(
 	func: (...args: A) => R,
 	timeout = 300,
 	options: DebounceOptions = {},
-): ((...args: A) => R | undefined) & { cancel: () => void } {
+): Debounced<A, R> {
 	let timer: number | undefined
 	let maxTimer: number | undefined
-	let pending: { args: A; resolve: (value: R | undefined) => void } | undefined
+	let pending:
+		| {
+				args: A
+				resolve: (value: Awaited<R> | undefined) => void
+				reject: (reason: unknown) => void
+		  }
+		| undefined
 
 	const invoke = (): void => {
 		if (timer !== undefined) window.clearTimeout(timer)
@@ -164,14 +192,17 @@ export function debounce<A extends unknown[], R>(
 		try {
 			result = func(...current.args)
 		} catch {
-			result = undefined
+			current.resolve(undefined)
+			return
 		}
-		current.resolve(result)
+		// Adopt the callback's promise (if any) so async callbacks resolve the
+		// same promise the caller awaits, while rejections still propagate.
+		Promise.resolve(result).then(current.resolve, current.reject)
 	}
 
-	const debounced = (...args: A): Promise<R | undefined> => {
-		return new Promise<R | undefined>((resolve) => {
-			pending = { args, resolve }
+	const debounced = (...args: A): Promise<Awaited<R> | undefined> => {
+		return new Promise<Awaited<R> | undefined>((resolve, reject) => {
+			pending = { args, resolve, reject }
 			if (timer !== undefined) window.clearTimeout(timer)
 			timer = window.setTimeout(invoke, timeout)
 			if (options.maxWait !== undefined && maxTimer === undefined) {
@@ -180,10 +211,7 @@ export function debounce<A extends unknown[], R>(
 		})
 	}
 
-	// Lodash types declare the debounced call as returning R | undefined
-	// (the promise is implicit); keep the same contract for compatibility.
-	const wrapped = debounced as unknown as ((...args: A) => R | undefined) & { cancel: () => void }
-	wrapped.cancel = (): void => {
+	const cancel = (): void => {
 		if (timer !== undefined) window.clearTimeout(timer)
 		if (maxTimer !== undefined) window.clearTimeout(maxTimer)
 		timer = undefined
@@ -192,5 +220,6 @@ export function debounce<A extends unknown[], R>(
 		pending = undefined
 		if (current) current.resolve(undefined)
 	}
-	return wrapped
+
+	return Object.assign(debounced, { cancel })
 }

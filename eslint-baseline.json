@@ -168,12 +168,6 @@
 		"src/utils/extract-text.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
-		"src/utils/lodash-lite.ts": {
-			"@typescript-eslint/consistent-type-assertions": 16,
-			"@typescript-eslint/no-dynamic-delete": 1,
-			"@typescript-eslint/no-unnecessary-type-assertion": 1,
-			"@typescript-eslint/no-unnecessary-type-parameters": 1
-		},
 		"src/utils/modal-dialogs.ts": {
 			"@typescript-eslint/no-deprecated": 1
 		},
