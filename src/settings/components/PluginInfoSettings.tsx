@@ -7,7 +7,7 @@ import { getInfioLogoSvg } from '../../utils/icon';
 type PluginInfoSettingsProps = {
 	pluginVersion: string;
 	author: string;
-	authorUrl: string;
+	authorUrl?: string;
 	plugin?: Plugin;
 	settings?: InfioSettings;
 };

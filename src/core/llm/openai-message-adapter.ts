@@ -17,6 +17,21 @@ import {
   LLMResponseStreaming,
 } from '../../types/llm/response'
 
+/**
+ * OpenRouter-compatible providers put reasoning text under `reasoning_content`
+ * or the legacy `reasoning` key; neither field is declared by the OpenAI SDK.
+ * Read them as `unknown` and keep only real strings.
+ */
+function readReasoningContent(source: object): string | null {
+  if ('reasoning_content' in source) {
+    return typeof source.reasoning_content === 'string' ? source.reasoning_content : null
+  }
+  if ('reasoning' in source) {
+    return typeof source.reasoning === 'string' ? source.reasoning : null
+  }
+  return null
+}
+
 export class OpenAIMessageAdapter {
   async generateResponse(
     client: OpenAI,
@@ -75,7 +90,6 @@ export class OpenAIMessageAdapter {
       },
     )
 
-    // eslint-disable-next-line no-inner-declarations -- helper stays local to its branch
     async function* streamResponse(): AsyncIterable<LLMResponseStreaming> {
       for await (const chunk of stream) {
         yield OpenAIMessageAdapter.parseStreamingResponseChunk(chunk)
@@ -126,9 +140,7 @@ export class OpenAIMessageAdapter {
         finish_reason: choice.finish_reason,
         message: {
           content: choice.message.content,
-          reasoning_content: 'reasoning_content' in choice.message 
-            ? (choice.message.reasoning_content as string) 
-            : ('reasoning' in choice.message ? (choice.message.reasoning as string) : null),
+          reasoning_content: readReasoningContent(choice.message),
           role: choice.message.role,
         },
       })),
@@ -149,9 +161,7 @@ export class OpenAIMessageAdapter {
         finish_reason: choice.finish_reason ?? null,
         delta: {
           content: choice.delta.content ?? null,
-          reasoning_content: 'reasoning_content' in choice.delta 
-            ? (choice.delta.reasoning_content as string) 
-            : ('reasoning' in choice.delta ? (choice.delta.reasoning as string) : null),
+          reasoning_content: readReasoningContent(choice.delta),
           role: choice.delta.role,
         },
       })),

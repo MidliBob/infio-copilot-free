@@ -88,9 +88,6 @@
 			"@typescript-eslint/consistent-type-assertions": 2,
 			"@typescript-eslint/no-unnecessary-type-assertion": 2
 		},
-		"src/core/llm/openai-message-adapter.ts": {
-			"@typescript-eslint/consistent-type-assertions": 4
-		},
 		"src/core/mcp/McpHub.ts": {
 			"@typescript-eslint/no-deprecated": 5
 		},
@@ -142,10 +139,6 @@
 		},
 		"src/render-plugin/user-event.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/settings/SettingTab.tsx": {
-			"@typescript-eslint/ban-ts-comment": 6,
-			"@typescript-eslint/consistent-type-assertions": 4
 		},
 		"src/settings/components/CheckBoxSettingItem.tsx": {
 			"@typescript-eslint/unbound-method": 1

@@ -14,6 +14,7 @@ import { t } from '../lang/helpers';
 import { InfioSettings } from '../types/settings';
 import { cleanPattern } from '../utils/glob-patterns';
 import { findFilesMatchingPatterns } from '../utils/glob-utils';
+import { narrowEnumValue } from '../utils/narrow-enum';
 import { buildSettingDefinitions, parseSettingsCandidate, readSettingPath, writeSettingPath } from './declarative';
 
 // import AdvancedSettings from './components/AdvancedSettings';
@@ -195,7 +196,7 @@ export class InfioSettingTab extends PluginSettingTab {
 							...this.plugin.settings,
 							filesSearchSettings: {
 								...this.plugin.settings.filesSearchSettings,
-								method: value as 'match' | 'regex' | 'semantic' | 'auto',
+								method: narrowEnumValue(value, ['auto', 'semantic', 'regex', 'match'], 'auto'),
 							}
 						})
 					}),
@@ -213,7 +214,7 @@ export class InfioSettingTab extends PluginSettingTab {
 							...this.plugin.settings,
 							filesSearchSettings: {
 								...this.plugin.settings.filesSearchSettings,
-								regexBackend: value as 'ripgrep' | 'coreplugin',
+								regexBackend: narrowEnumValue(value, ['ripgrep', 'coreplugin'], 'coreplugin'),
 							}
 						})
 					}),
@@ -231,7 +232,7 @@ export class InfioSettingTab extends PluginSettingTab {
 							...this.plugin.settings,
 							filesSearchSettings: {
 								...this.plugin.settings.filesSearchSettings,
-								matchBackend: value as 'coreplugin' | 'omnisearch',
+								matchBackend: narrowEnumValue(value, ['coreplugin', 'omnisearch'], 'coreplugin'),
 							}
 						})
 					}),
@@ -269,7 +270,7 @@ export class InfioSettingTab extends PluginSettingTab {
 					.onChange(async (value) => {
 						await this.plugin.setSettings({
 							...this.plugin.settings,
-							defaultMention: value as 'none' | 'current-file' | 'vault',
+							defaultMention: narrowEnumValue(value, ['none', 'current-file', 'vault'], 'none'),
 						});
 					}),
 			);
@@ -415,7 +416,6 @@ export class InfioSettingTab extends PluginSettingTab {
 					const patterns = this.plugin.settings.ragOptions.includePatterns
 					const includedFiles = await findFilesMatchingPatterns(
 						patterns,
-						// @ts-ignore
 						this.plugin.app.vault,
 					)
 					new IncludedFilesModal(this.app, includedFiles, patterns).open()
@@ -451,7 +451,6 @@ export class InfioSettingTab extends PluginSettingTab {
 					const patterns = this.plugin.settings.ragOptions.excludePatterns
 					const excludedFiles = await findFilesMatchingPatterns(
 						patterns,
-						// @ts-ignore
 						this.plugin.app.vault,
 					)
 					new ExcludedFilesModal(this.app, excludedFiles).open()
@@ -726,15 +725,11 @@ export class InfioSettingTab extends PluginSettingTab {
 		const root = createRoot(div);
 		root.render(
 			<PluginInfoSettings
-				// @ts-ignore
 				pluginVersion={this.plugin.manifest.version}
 				// pluginName={this.plugin.manifest.name}
-				// @ts-ignore
 				author={this.plugin.manifest.author}
-				// @ts-ignore
 				authorUrl={this.plugin.manifest.authorUrl}
 				// description={this.plugin.manifest.description}
-				// @ts-ignore
 				plugin={this.plugin}
 				settings={this.plugin.settings}
 			/>

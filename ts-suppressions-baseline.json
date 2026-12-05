@@ -37,9 +37,6 @@
 		"src/render-plugin/user-event.ts": {
 			"nocheck": 1
 		},
-		"src/settings/SettingTab.tsx": {
-			"ignore": 6
-		},
 		"src/utils/extract-text.ts": {
 			"ignore": 1
 		}
