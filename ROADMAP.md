@@ -766,6 +766,21 @@ en/ru/zh-cn синхронны (~652 ключа).
 > `restrict-plus-operands` (23), `ban-ts-comment` (16 — оставшиеся
 > `nocheck`), `prefer-regexp-exec` (11).
 
+> **Обновление (1.7.27):** третье большое выгорание — пул
+> `consistent-type-assertions` закрыт полностью (42 → **0**, правило ушло из
+> baseline), общий baseline 159/56 → **99/41** (−60 находок за 8 патчей),
+> тесты 502 (51 suite), ts-suppressions 13. Серия: `lodash-lite` (16),
+> `openai-message-adapter` + `SettingTab` (8 кастов и 6 `@ts-ignore`),
+> `openai-compatible` + `OnMutationPlugin` (4), `open-settings-modal` +
+> `video-detector` (4), `insight-manager` (2 каста и 2 non-null), три
+> хвостовых файла, четыре хвостовых файла (4 каста + смежные
+> `unbound-method`/`prefer-regexp-exec`/unnecessary-*), `database/json/base.ts`
+> (`JSON.parse as T` → abstract `parseRow` + zod-схемы пяти репозиториев).
+> Заодно: `ban-ts-comment` 16 → 10, `prefer-regexp-exec` 11 → 10,
+> `no-unnecessary-template-expression` 3 → 2. Следующие цели: inline-styles
+> (40), `restrict-plus-operands` (23), `ban-ts-comment` (10),
+> `prefer-regexp-exec` (10).
+
 1. **Декларативный Settings API (`getSettingDefinitions`)** — в работе,
    **wave 1 ✅ 1.7.6**. Реальность API: это полный декларативный рендерер
    вкладки для Obsidian **1.13.0+**, и на 1.13+ он ПОЛНОСТЬЮ заменяет
