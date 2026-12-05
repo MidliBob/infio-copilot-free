@@ -78,7 +78,7 @@ export class OpenAICompatibleProvider implements BaseLLMProvider {
     }
 
     const extraParams = this.getExtraParams(false) // 非流式调用
-    return this.adapter.generateResponse(this.client as OpenAI, request, options, extraParams)
+    return this.adapter.generateResponse(this.client, request, options, extraParams)
   }
 
   async streamResponse(
@@ -93,6 +93,6 @@ export class OpenAICompatibleProvider implements BaseLLMProvider {
     }
 
     const extraParams = this.getExtraParams(true) // 流式调用
-    return this.adapter.streamResponse(this.client as OpenAI, request, options, extraParams)
+    return this.adapter.streamResponse(this.client, request, options, extraParams)
   }
 }

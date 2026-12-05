@@ -2,6 +2,8 @@ import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext
 import { Klass, LexicalNode, NodeKey, NodeMutation } from 'lexical'
 import { useEffect } from 'react'
 
+import { isNodeOfClass } from './is-node-of-class'
+
 export type NodeMutations<T> = Map<NodeKey, { mutation: NodeMutation; node: T }>
 
 export default function OnMutationPlugin<T extends LexicalNode>({
@@ -24,13 +26,16 @@ export default function OnMutationPlugin<T extends LexicalNode>({
 					{ mutation: NodeMutation; node: T }
 				>()
 				for (const [key, mutation] of mutatedNodes) {
-					mutations.set(key, {
-						mutation,
-						node:
-							mutation === 'destroyed'
-								? (payload.prevEditorState._nodeMap.get(key) as T)
-								: (editorState._nodeMap.get(key) as T),
-					})
+					const node =
+						mutation === 'destroyed'
+							? payload.prevEditorState._nodeMap.get(key)
+							: editorState._nodeMap.get(key)
+					// The node map is keyed by NodeKey and is not typed by the
+					// registered class; check the runtime class before handing it
+					// to a callback that expects T.
+					if (isNodeOfClass(node, nodeClass)) {
+						mutations.set(key, { mutation, node })
+					}
 				}
 
 				onMutation(mutations)
