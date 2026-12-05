@@ -105,10 +105,6 @@
 		"src/database/json/custom-mode/CustomModeManager.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
-		"src/database/modules/insight/insight-manager.ts": {
-			"@typescript-eslint/consistent-type-assertions": 2,
-			"@typescript-eslint/no-non-null-assertion": 2
-		},
 		"src/event-listener.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
 		},

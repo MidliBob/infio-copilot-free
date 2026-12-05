@@ -6,6 +6,48 @@ import { InsertSourceInsight, SelectSourceInsight } from '../../schema'
 
 import { InsightRepository } from './insight-repository'
 
+type InsightSearchOptions = {
+  insightTypes?: string[]
+  sourceTypes?: ('document' | 'tag' | 'folder')[]
+  limit?: number
+}
+
+/**
+ * Applies the text search and the optional type/source/limit filters in
+ * memory. Extracted from the manager so the filtering rules can be tested
+ * without a live PGlite repository.
+ */
+export function filterInsightsLocally(
+  insights: SelectSourceInsight[],
+  searchText: string,
+  options?: InsightSearchOptions,
+): SelectSourceInsight[] {
+  let filteredInsights = insights.filter(insight =>
+    insight.insight.toLowerCase().includes(searchText.toLowerCase()) ||
+    insight.insight_type.toLowerCase().includes(searchText.toLowerCase())
+  )
+
+  const insightTypes = options?.insightTypes
+  if (insightTypes) {
+    filteredInsights = filteredInsights.filter(insight =>
+      insightTypes.includes(insight.insight_type)
+    )
+  }
+
+  const sourceTypes = options?.sourceTypes
+  if (sourceTypes) {
+    filteredInsights = filteredInsights.filter(insight =>
+      sourceTypes.includes(insight.source_type)
+    )
+  }
+
+  if (options?.limit) {
+    filteredInsights = filteredInsights.slice(0, options.limit)
+  }
+
+  return filteredInsights
+}
+
 export class InsightManager {
   private app: App
   private repository: InsightRepository
@@ -280,10 +322,14 @@ export class InsightManager {
   }> {
     const allInsights = await this.repository.getAllInsights(embeddingModel)
     
-    const stats = {
+    const stats: {
+      total: number
+      byType: Record<string, number>
+      bySourceType: Record<string, number>
+    } = {
       total: allInsights.length,
-      byType: {} as Record<string, number>,
-      bySourceType: {} as Record<string, number>,
+      byType: {},
+      bySourceType: {},
     }
 
     for (const insight of allInsights) {
@@ -303,38 +349,12 @@ export class InsightManager {
   async searchInsightsByText(
     searchText: string,
     embeddingModel: EmbeddingModel,
-    options?: {
-      insightTypes?: string[]
-      sourceTypes?: ('document' | 'tag' | 'folder')[]
-      limit?: number
-    }
+    options?: InsightSearchOptions
   ): Promise<SelectSourceInsight[]> {
     // 这里可以实现基于文本的搜索逻辑
     // 目前先返回所有洞察，然后在内存中过滤
     const allInsights = await this.repository.getAllInsights(embeddingModel)
-    
-    let filteredInsights = allInsights.filter(insight => 
-      insight.insight.toLowerCase().includes(searchText.toLowerCase()) ||
-      insight.insight_type.toLowerCase().includes(searchText.toLowerCase())
-    )
-
-    if (options?.insightTypes) {
-      filteredInsights = filteredInsights.filter(insight => 
-        options.insightTypes!.includes(insight.insight_type)
-      )
-    }
-
-    if (options?.sourceTypes) {
-      filteredInsights = filteredInsights.filter(insight => 
-        options.sourceTypes!.includes(insight.source_type)
-      )
-    }
-
-    if (options?.limit) {
-      filteredInsights = filteredInsights.slice(0, options.limit)
-    }
-
-    return filteredInsights
+    return filterInsightsLocally(allInsights, searchText, options)
   }
 
   // /**
