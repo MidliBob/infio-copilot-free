@@ -71,6 +71,10 @@ const VIDEO_PATTERNS = {
 
 export type VideoProvider = keyof typeof VIDEO_PATTERNS
 
+function isVideoProvider(value: string): value is VideoProvider {
+	return Object.hasOwn(VIDEO_PATTERNS, value)
+}
+
 /**
  * 检测URL是否为视频内容
  * @param url 要检测的URL
@@ -87,8 +91,8 @@ export function isVideoUrl(url: string): boolean {
  */
 export function getVideoProvider(url: string): VideoProvider | null {
 	for (const [provider, pattern] of Object.entries(VIDEO_PATTERNS)) {
-		if (pattern.test(url)) {
-			return provider as VideoProvider
+		if (pattern.test(url) && isVideoProvider(provider)) {
+			return provider
 		}
 	}
 	return null
@@ -126,7 +130,7 @@ export function extractVideoId(url: string): string | null {
  * @returns 支持的视频平台名称数组
  */
 export function getSupportedVideoProviders(): VideoProvider[] {
-	return Object.keys(VIDEO_PATTERNS) as VideoProvider[]
+	return Object.keys(VIDEO_PATTERNS).filter(isVideoProvider)
 }
 
 // 为了向后兼容，保留原有的YouTube检测函数

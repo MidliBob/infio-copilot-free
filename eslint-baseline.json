@@ -156,12 +156,6 @@
 		},
 		"src/utils/modal-dialogs.ts": {
 			"@typescript-eslint/no-deprecated": 1
-		},
-		"src/utils/open-settings-modal.ts": {
-			"@typescript-eslint/consistent-type-assertions": 2
-		},
-		"src/utils/video-detector.ts": {
-			"@typescript-eslint/consistent-type-assertions": 2
 		}
 	}
 }
