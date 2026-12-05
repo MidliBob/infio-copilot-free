@@ -4,10 +4,10 @@ export function sleep(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-export function enumKeys<O extends object, K extends keyof O = keyof O>(
+export function enumKeys<O extends object, K extends keyof O & string = keyof O & string>(
   obj: O
 ): K[] {
-  return Object.keys(obj).filter((k) => Number.isNaN(+k)) as K[];
+  return Object.keys(obj).filter((k): k is K => Number.isNaN(+k));
 }
 
 export function generateRandomString(n: number): string {

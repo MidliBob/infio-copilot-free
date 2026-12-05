@@ -7,14 +7,31 @@ import { useApp } from '../../contexts/AppContext';
 import { useDiffStrategy } from '../../contexts/DiffStrategyContext';
 import { useRAG } from '../../contexts/RAGContext';
 import { useSettings } from '../../contexts/SettingsContext';
-import { CUSTOM_MODE_SCHEMA_VERSION, CustomMode, GroupEntry, ToolGroup } from '../../database/json/custom-mode/types';
+import { CUSTOM_MODE_SCHEMA_VERSION, CustomMode, GroupEntry, ToolGroup, groupEntrySchema } from '../../database/json/custom-mode/types';
 import { useCustomModes } from '../../hooks/use-custom-mode';
 import { t } from '../../lang/helpers';
 import { PreviewView, PreviewViewState } from '../../PreviewView';
 import { defaultModes as buildinModes } from '../../utils/modes';
+import type { GroupEntry as ModeGroupEntry } from '../../utils/modes';
 import { openOrCreateMarkdownFile } from '../../utils/obsidian';
 import { PromptGenerator, getFullLanguageName } from '../../utils/prompt-generator';
 import { logger } from '../../utils/logger'
+
+/**
+ * Built-in modes use the broader tool-group union from utils/modes; the
+ * custom-mode editor only edits the groups its zod schema accepts. Validate
+ * each entry instead of forcing the whole array through a cast.
+ */
+function toCustomModeGroups(groups: readonly ModeGroupEntry[]): GroupEntry[] {
+	const result: GroupEntry[] = []
+	for (const group of groups) {
+		const parsed = groupEntrySchema.safeParse(group)
+		if (parsed.success) {
+			result.push(parsed.data)
+		}
+	}
+	return result
+}
 
 const CustomModeView = () => {
 	const app = useApp()
@@ -88,7 +105,7 @@ const CustomModeView = () => {
 			setModeName(builtinMode.slug);
 			setRoleDefinition(builtinMode.roleDefinition);
 			setCustomInstructions(builtinMode.customInstructions || '');
-			setSelectedTools(builtinMode.groups as GroupEntry[]);
+			setSelectedTools(toCustomModeGroups(builtinMode.groups));
 			setCustomModeId(''); // Built-in modes don't have custom IDs
 		} else {
 			setIsBuiltinMode(false);
