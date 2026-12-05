@@ -7,9 +7,9 @@ import { setDebugEnabled } from './utils/logger';
 import { InfioSettings, parseInfioSettings } from './types/settings-mobile';
 
 export class MobileSettingTab extends PluginSettingTab {
-	plugin: Plugin & { settings: InfioSettings; setSettings: (s: InfioSettings) => Promise<void> }
+	plugin: Plugin
 
-	constructor(app: App, plugin: Plugin & { settings: InfioSettings; setSettings: (s: InfioSettings) => Promise<void> }) {
+	constructor(app: App, plugin: Plugin) {
 		super(app, plugin)
 		this.plugin = plugin
 	}
@@ -28,27 +28,25 @@ export class MobileSettingTab extends PluginSettingTab {
 }
 
 export async function loadMobile(base: Plugin) {
- 	const plugin = base as Plugin & {
- 		settings: InfioSettings
- 		loadSettings: () => Promise<void>
- 		setSettings: (s: InfioSettings) => Promise<void>
- 	}
+	const loadSettings = async (): Promise<void> => {
+		const settings = parseInfioSettings(await base.loadData())
+		Reflect.set(base, 'settings', settings)
+		setDebugEnabled(settings.debugMode)
+		await base.saveData(settings)
+	}
 
- 	plugin.loadSettings = async function () {
- 		this.settings = parseInfioSettings(await this.loadData())
- 		setDebugEnabled(this.settings.debugMode)
- 		await this.saveData(this.settings)
- 	}
+	const setSettings = async (newSettings: InfioSettings): Promise<void> => {
+		Reflect.set(base, 'settings', newSettings)
+		await base.saveData(newSettings)
+	}
 
- 	plugin.setSettings = async function (newSettings: InfioSettings) {
- 		this.settings = newSettings
- 		await this.saveData(newSettings)
- 	}
+	Reflect.set(base, 'loadSettings', loadSettings)
+	Reflect.set(base, 'setSettings', setSettings)
 
- 	await plugin.loadSettings()
+	await loadSettings()
 
- 	// Only settings tab
- 	plugin.addSettingTab(new MobileSettingTab(plugin.app, plugin))
+	// Only settings tab
+	base.addSettingTab(new MobileSettingTab(base.app, base))
 }
 
 export function unloadMobile(_base: Plugin) {

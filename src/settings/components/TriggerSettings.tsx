@@ -8,7 +8,7 @@ type IProps = {
 	description: string;
 	triggers: Trigger[];
 
-	setValues(value: Trigger[]): void;
+	setValues: (value: Trigger[]) => void;
 
 	errorMessage?: string;
 	errorMessages: Map<string, string>;
@@ -32,7 +32,7 @@ function TriggerSettings(props: IProps): React.JSX.Element {
 			if (e.target.value === "regex" || e.target.value === "string") {
 				const value = triggers[index].value;
 				const newTriggers = [...triggers];
-				newTriggers[index] = { type: e.target.value as Trigger["type"], value };
+				newTriggers[index] = { type: e.target.value, value };
 				setValues(newTriggers);
 			}
 		};

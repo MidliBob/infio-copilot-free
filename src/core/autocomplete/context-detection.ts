@@ -1,6 +1,6 @@
 import { generateRandomString } from "./utils";
 
-const UNIQUE_CURSOR = `${generateRandomString(16)}`;
+const UNIQUE_CURSOR = generateRandomString(16);
 const HEADER_REGEX = `^#+\\s.*${UNIQUE_CURSOR}.*$`;
 const UNORDERED_LIST_REGEX = `^\\s*(-|\\*)\\s.*${UNIQUE_CURSOR}.*$`;
 const TASK_LIST_REGEX = `^\\s*(-|[0-9]+\\.) +\\[.\\]\\s.*${UNIQUE_CURSOR}.*$`;
@@ -27,7 +27,7 @@ namespace Context {
 	export function values(): Array<Context> {
 		return Object.values(Context).filter(
 			(value) => typeof value === "string"
-		) as Array<Context>;
+		);
 	}
 
 	export function getContext(prefix: string, suffix: string): Context {

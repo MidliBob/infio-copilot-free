@@ -58,7 +58,7 @@ export function applyContextMatching(hunk: Hunk, content: string[], matchPositio
 			// Handle multi-line additions
 			const lines = change.content.split("\n").map((line) => {
 				// If the line already has indentation, preserve it relative to the base indent
-				const lineIndentMatch = line.match(/^(\s*)(.*)/)
+				const lineIndentMatch = /^(\s*)(.*)/.exec(line)
 				if (lineIndentMatch) {
 					const [, lineIndent, content] = lineIndentMatch
 					// Only add base indent if the line doesn't already have it
@@ -154,7 +154,10 @@ export function applyDMP(hunk: Hunk, content: string[], matchPosition: number): 
 // Git fallback strategy that works with full content
 export async function applyGitFallback(app: App, hunk: Hunk, content: string[]): Promise<EditResult> {
 	// let tmpDir: tmp.DirResult | undefined
-	const adapter = app.vault.adapter as FileSystemAdapter;
+	const adapter = app.vault.adapter;
+	if (!(adapter instanceof FileSystemAdapter)) {
+		throw new Error("Git fallback requires a filesystem vault adapter");
+	}
 	const vaultBasePath = adapter.getBasePath();
 	const tmpGitPath = normalizePath(path.join(vaultBasePath, ".tmp_git"));
 

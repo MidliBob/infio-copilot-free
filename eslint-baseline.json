@@ -51,20 +51,11 @@
 			"@typescript-eslint/prefer-regexp-exec": 1,
 			"no-inline-styles/no-inline-styles": 1
 		},
-		"src/core/autocomplete/context-detection.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unnecessary-template-expression": 1,
-			"@typescript-eslint/no-unnecessary-type-assertion": 1
-		},
 		"src/core/autocomplete/pre-processors/data-view-remover.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
 		"src/core/diff/insert-groups.ts": {
 			"prefer-const": 1
-		},
-		"src/core/diff/strategies/new-unified/edit-strategies.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/prefer-regexp-exec": 1
 		},
 		"src/core/diff/strategies/search-replace.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 4
@@ -99,9 +90,6 @@
 		"src/event-listener.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
 		},
-		"src/main.mobile.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1
-		},
 		"src/render-plugin/completion-key-watcher.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
 		},
@@ -133,9 +121,6 @@
 			"@typescript-eslint/unbound-method": 1
 		},
 		"src/settings/components/TriggerSettings.tsx": {
-			"@typescript-eslint/consistent-type-assertions": 1,
-			"@typescript-eslint/no-unnecessary-type-assertion": 1,
-			"@typescript-eslint/unbound-method": 1,
 			"no-inline-styles/no-inline-styles": 3
 		},
 		"src/utils/extract-text.ts": {
