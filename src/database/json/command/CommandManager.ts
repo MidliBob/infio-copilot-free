@@ -9,7 +9,7 @@ import {
 	EmptyCommandNameException,
 } from '../exception'
 
-import { COMMAND_SCHEMA_VERSION, Command, CommandMetadata } from './types'
+import { COMMAND_SCHEMA_VERSION, Command, CommandMetadata, commandSchema } from './types'
 
 export class CommandManager extends AbstractJsonRepository<
 	Command,
@@ -23,6 +23,11 @@ export class CommandManager extends AbstractJsonRepository<
 		// Format: v{schemaVersion}_name_id.json (with name encoded)
 		const encodedName = encodeURIComponent(template.name)
 		return `v${String(COMMAND_SCHEMA_VERSION)}_${encodedName}_${template.id}.json`
+	}
+
+	protected parseRow(value: unknown): Command | null {
+		const parsed = commandSchema.safeParse(value)
+		return parsed.success ? parsed.data : null
 	}
 
 	protected parseFileName(fileName: string): CommandMetadata | null {

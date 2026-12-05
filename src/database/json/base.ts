@@ -24,6 +24,9 @@ export abstract class AbstractJsonRepository<T, M> {
   // Each subclass implements how to parse a file name into metadata.
   protected abstract parseFileName(fileName: string): M | null
 
+  // Each subclass validates a parsed JSON document before it is exposed as T.
+  protected abstract parseRow(value: unknown): T | null
+
   public async create(row: T): Promise<void> {
     const fileName = this.generateFileName(row)
     const filePath = normalizePath(path.join(this.dataDir, fileName))
@@ -74,7 +77,8 @@ export abstract class AbstractJsonRepository<T, M> {
     if (!(await this.app.vault.adapter.exists(filePath))) return null
 
     const content = await this.app.vault.adapter.read(filePath)
-    return JSON.parse(content) as T
+    const parsed: unknown = JSON.parse(content)
+    return this.parseRow(parsed)
   }
 
   public async delete(fileName: string): Promise<void> {

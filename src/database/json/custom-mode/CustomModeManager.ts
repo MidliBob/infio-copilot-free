@@ -9,7 +9,7 @@ import {
 	EmptyCustomModeNameException,
 } from '../exception'
 
-import { CUSTOM_MODE_SCHEMA_VERSION, CustomMode, CustomModeMetadata } from './types'
+import { CUSTOM_MODE_SCHEMA_VERSION, CustomMode, CustomModeMetadata, modeConfigSchema } from './types'
 
 export class CustomModeManager extends AbstractJsonRepository<
 	CustomMode,
@@ -23,6 +23,11 @@ export class CustomModeManager extends AbstractJsonRepository<
 		// Format: v{schemaVersion}_name_id.json (with name encoded)
 		const encodedName = encodeURIComponent(mode.name)
 		return `v${String(CUSTOM_MODE_SCHEMA_VERSION)}_${encodedName}_${mode.id}.json`
+	}
+
+	protected parseRow(value: unknown): CustomMode | null {
+		const parsed = modeConfigSchema.safeParse(value)
+		return parsed.success ? parsed.data : null
 	}
 
 	protected parseFileName(fileName: string): CustomModeMetadata | null {

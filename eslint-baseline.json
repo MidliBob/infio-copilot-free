@@ -75,9 +75,6 @@
 		"src/database/database-manager.ts": {
 			"sort-imports": 1
 		},
-		"src/database/json/base.ts": {
-			"@typescript-eslint/consistent-type-assertions": 1
-		},
 		"src/database/json/chat/ChatManager.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 2
 		},

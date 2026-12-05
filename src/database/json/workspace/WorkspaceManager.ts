@@ -7,7 +7,8 @@ import { ROOT_DIR, WORKSPACE_DIR } from '../constants'
 import {
 	WORKSPACE_SCHEMA_VERSION,
 	Workspace,
-	WorkspaceMetadata
+	WorkspaceMetadata,
+	workspaceSchema
 } from './types'
 
 export class WorkspaceManager extends AbstractJsonRepository<
@@ -22,6 +23,11 @@ export class WorkspaceManager extends AbstractJsonRepository<
 		// Format: v{schemaVersion}_{name}_{updatedAt}_{id}.json
 		const encodedName = encodeURIComponent(workspace.name)
 		return `v${String(workspace.schemaVersion)}_${encodedName}_${String(workspace.updatedAt)}_${workspace.id}.json`
+	}
+
+	protected parseRow(value: unknown): Workspace | null {
+		const parsed = workspaceSchema.safeParse(value)
+		return parsed.success ? parsed.data : null
 	}
 
 	protected parseFileName(fileName: string): WorkspaceMetadata | null {

@@ -11,7 +11,8 @@ import { WorkspaceManager } from '../workspace/WorkspaceManager'
 
 import {
 	CHAT_SCHEMA_VERSION,
-	ChatConversation
+	ChatConversation,
+	chatConversationSchema
 } from './types'
 import { logger } from '../../../utils/logger'
 
@@ -32,6 +33,11 @@ export class ChatManager extends AbstractJsonRepository<
 		// 如果没有工作区，使用 'vault' 作为默认值
 		const workspaceId = chat.workspace || 'vault'
 		return `v${String(chat.schemaVersion)}_${sanitizedTitle}_${String(chat.updatedAt)}_${chat.id}_${workspaceId}.json`
+	}
+
+	protected parseRow(value: unknown): ChatConversation | null {
+		const parsed = chatConversationSchema.safeParse(value)
+		return parsed.success ? parsed.data : null
 	}
 
 	protected parseFileName(fileName: string): ChatConversationMeta | null {

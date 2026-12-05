@@ -1,4 +1,27 @@
+import { z } from 'zod'
+
 export const WORKSPACE_SCHEMA_VERSION = 1
+
+export const workspaceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  content: z.array(
+    z.object({
+      type: z.enum(['tag', 'folder']),
+      content: z.string(),
+    }),
+  ),
+  chatHistory: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+    }),
+  ),
+  metadata: z.record(z.string(), z.unknown()),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+  schemaVersion: z.number(),
+})
 
 export interface WorkspaceContent {
   type: 'tag' | 'folder'

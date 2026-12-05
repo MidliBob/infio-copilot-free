@@ -11,7 +11,8 @@ import {
 	CONVERT_DATA_SCHEMA_VERSION,
 	ConvertData,
 	ConvertDataMetadata,
-	ConvertType
+	ConvertType,
+	convertDataSchema
 } from './types'
 
 /** Cache file names are `{md5 hash}.json`. */
@@ -23,6 +24,11 @@ export class ConvertDataManager extends AbstractJsonRepository<
 > {
 	constructor(app: App) {
 		super(app, `${ROOT_DIR}/${CONVERT_DATA_DIR}`)
+	}
+
+	protected parseRow(value: unknown): ConvertData | null {
+		const parsed = convertDataSchema.safeParse(value)
+		return parsed.success ? parsed.data : null
 	}
 
 	protected parseFileName(fileName: string): ConvertDataMetadata | null {
