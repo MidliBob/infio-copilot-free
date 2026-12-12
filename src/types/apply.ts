@@ -58,6 +58,8 @@ export type InsertContentToolArgs = {
 	endLine?: number;
 }
 
+export type EditFileToolArgs = WriteToFileToolArgs | InsertContentToolArgs;
+
 export type SearchAndReplaceToolArgs = {
 	type: 'search_and_replace';
 	filepath: string;

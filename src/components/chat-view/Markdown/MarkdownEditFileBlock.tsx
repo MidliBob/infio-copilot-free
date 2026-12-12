@@ -3,8 +3,9 @@ import { PropsWithChildren, useMemo, useState } from 'react'
 
 import { useDarkModeContext } from "../../../contexts/DarkModeContext"
 import { t } from '../../../lang/helpers'
-import { ApplyStatus, ToolArgs } from "../../../types/apply"
+import { ApplyStatus, type EditFileToolArgs, ToolArgs } from "../../../types/apply"
 
+import { buildEditFileToolArgs } from './build-edit-file-tool-args'
 import { childrenToString } from "./children-to-string"
 import { MemoizedSyntaxHighlighterWrapper } from "./SyntaxHighlighterWrapper"
 import { logger } from '../../../utils/logger'
@@ -19,7 +20,7 @@ export default function MarkdownEditFileBlock({
 	endLine,
 	children,
 }: PropsWithChildren<{
-	mode: string
+	mode: EditFileToolArgs['type']
 	applyStatus: ApplyStatus
 	onApply: (args: ToolArgs) => void
 	language?: string
@@ -50,14 +51,12 @@ export default function MarkdownEditFileBlock({
 			return
 		}
 		setApplying(true)
-		onApply({
-			// @ts-ignore
-			type: mode,
+		onApply(buildEditFileToolArgs(mode, {
 			filepath: path,
 			content: childrenToString(children),
 			startLine,
-			endLine
-		})
+			endLine,
+		}))
 	}
 
 	return (

@@ -7,9 +7,6 @@
 		"src/components/chat-view/Markdown/MarkdownApplyDiffBlock.tsx": {
 			"no-inline-styles/no-inline-styles": 1
 		},
-		"src/components/chat-view/Markdown/MarkdownEditFileBlock.tsx": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
 		"src/components/chat-view/Markdown/MarkdownSearchWebBlock.tsx": {
 			"no-inline-styles/no-inline-styles": 1
 		},
