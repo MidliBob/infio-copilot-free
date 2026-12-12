@@ -2,6 +2,7 @@ import * as React from "react";
 import { useRef } from "react";
 
 import SettingsItem from "./SettingsItem";
+import { formatSliderValue } from "./slider-value";
 
 type IProps = {
 	name: string;
@@ -32,7 +33,7 @@ export default function SliderSettingsItem(props: IProps): React.JSX.Element {
 		value = Math.min(props.max, Math.max(props.min, value));
 		props.setValue(value);
 	};
-	const displayValue = props.value + (props.suffix ? props.suffix : "");
+	const displayValue = formatSliderValue(props.value, props.suffix);
 
 	return (
 		<SettingsItem

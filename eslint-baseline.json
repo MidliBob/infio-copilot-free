@@ -81,9 +81,6 @@
 		"src/settings/components/FewShotExampleSettings.tsx": {
 			"no-inline-styles/no-inline-styles": 22
 		},
-		"src/settings/components/SliderSettingsItem.tsx": {
-			"@typescript-eslint/restrict-plus-operands": 1
-		},
 		"src/settings/components/TextSettingItem.tsx": {
 			"@typescript-eslint/unbound-method": 1
 		},
