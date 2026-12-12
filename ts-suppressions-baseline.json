@@ -6,9 +6,6 @@
 		},
 		"src/pgworker/pglite-subpaths.d.ts": {
 			"expectError": 1
-		},
-		"src/utils/extract-text.ts": {
-			"ignore": 1
 		}
 	}
 }
