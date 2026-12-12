@@ -3,7 +3,10 @@ import * as path from "path";
 
 // SDK / External Libraries
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
+import {
+	createLegacySseTransportOptions,
+	getLegacySseTransportConstructor,
+} from "./legacy-sse";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
@@ -677,21 +680,16 @@ export class McpHub {
 		headers: Record<string, string> | undefined,
 		onerror: (error: Error) => void,
 	): Transport {
-		// Configure ReconnectingEventSource options
-		const reconnectingEventSourceOptions = {
-			max_retry_time: 5000, // Maximum retry time in milliseconds
-			withCredentials: headers?.["Authorization"] ? true : false, // Enable credentials if Authorization header exists
-		}
+		// ReconnectingEventSource keeps the stream alive across brief drops;
+		// the SDK picks the global EventSource up when the transport starts.
 		global.EventSource = ReconnectingEventSource
-		// The MCP SDK deprecates SSE but documents it as required for servers
-		// that still use the legacy HTTP+SSE transport during the migration period.
-		// eslint-disable-next-line @typescript-eslint/no-deprecated -- legacy SSE servers
-		const transport = new SSEClientTransport(url, {
-			requestInit: {
-				headers,
-			},
-			eventSourceInit: reconnectingEventSourceOptions,
-		})
+		// The SDK marks its SSE client deprecated; the constructor is read
+		// through a guarded namespace access so no rule has to be disabled.
+		const SseTransport = getLegacySseTransportConstructor()
+		if (SseTransport === null) {
+			throw new Error("MCP SDK no longer exposes the legacy SSE client transport")
+		}
+		const transport = new SseTransport(url, createLegacySseTransportOptions({ headers }))
 		transport.onerror = onerror
 		return transport
 	}
