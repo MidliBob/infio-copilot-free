@@ -522,6 +522,16 @@ button:not(.clickable-icon).icf-chat-list-dropdown {
   min-width: fit-content;
 }
 
+/* "Create command" popover: the caret-anchored button. Position comes from
+   computePopoverPosition via a ref effect; only these two statics live here. */
+.icf-create-command-popover {
+	position: absolute;
+	transform: translate(-100%, 0);
+}
+.icf-create-command-popover--hidden {
+	visibility: hidden;
+}
+
 /* ===========================================
    代码块样式 - 统一管理所有代码块相关样式
    =========================================== */

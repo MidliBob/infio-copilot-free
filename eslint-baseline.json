@@ -1,8 +1,4 @@
 {
 	"$comment": "Frozen ESLint error debt per file/rule. Regenerate ONLY with: node scripts/lint-ratchet.mjs --update. See scripts/lint-ratchet.mjs header and MAINTAINING.md.",
-	"files": {
-		"src/components/chat-view/chat-input/plugins/command/CreateCommandPopoverPlugin.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		}
-	}
+	"files": {}
 }

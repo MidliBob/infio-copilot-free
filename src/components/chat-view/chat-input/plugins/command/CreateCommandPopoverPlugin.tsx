@@ -7,9 +7,10 @@ import {
   COMMAND_PRIORITY_LOW,
   SELECTION_CHANGE_COMMAND,
 } from 'lexical'
-import { CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { t } from '../../../../../lang/helpers'
+import { type PopoverPosition, computePopoverPosition } from './popover-position'
 
 export default function CreateCommandPopoverPlugin({
   anchorElement,
@@ -22,7 +23,7 @@ export default function CreateCommandPopoverPlugin({
 }): JSX.Element | null {
   const [editor] = useLexicalComposerContext()
 
-  const [popoverStyle, setPopoverStyle] = useState<CSSProperties | null>(null)
+  const [popoverPosition, setPopoverPosition] = useState<PopoverPosition | null>(null)
 	const [isPopoverOpen, setIsPopoverOpen] = useState(false)
 
   const popoverRef = useRef<HTMLButtonElement>(null)
@@ -57,17 +58,13 @@ export default function CreateCommandPopoverPlugin({
       setIsPopoverOpen(false)
       return
     }
-    const anchorRect = anchorElement.getBoundingClientRect()
-    const idealLeft = rects[rects.length - 1].right - anchorRect.left
-    const paddingX = 8
-    const paddingY = 4
-    const minLeft = (popoverRef.current?.offsetWidth ?? 0) + paddingX
-    const finalLeft = Math.max(minLeft, idealLeft)
-    setPopoverStyle({
-      top: rects[rects.length - 1].bottom - anchorRect.top + paddingY,
-      left: finalLeft,
-      transform: 'translate(-100%, 0)',
-    })
+    setPopoverPosition(
+      computePopoverPosition({
+        anchorRect: anchorElement.getBoundingClientRect(),
+        rangeRect: rects[rects.length - 1],
+        popoverWidth: popoverRef.current?.offsetWidth ?? 0,
+      }),
+    )
     setIsPopoverOpen(true)
   }, [anchorElement, contentEditableElement])
 
@@ -110,14 +107,21 @@ export default function CreateCommandPopoverPlugin({
     }
   }, [contentEditableElement, updatePopoverPosition])
 
+  useLayoutEffect(() => {
+    const element = popoverRef.current
+    if (element === null || popoverPosition === null) return
+    element.style.top = `${String(popoverPosition.top)}px`
+    element.style.left = `${String(popoverPosition.left)}px`
+  }, [popoverPosition])
+
   return (
 		<button
 			ref={popoverRef}
-			style={{
-				position: 'absolute',
-				visibility: isPopoverOpen ? 'visible' : 'hidden',
-				...popoverStyle,
-			}}
+			className={
+				isPopoverOpen
+					? 'icf-create-command-popover'
+					: 'icf-create-command-popover icf-create-command-popover--hidden'
+			}
 			onClick={() => {
 				onCreateCommand(getSelectedSerializedNodes() ?? [])
 				setIsPopoverOpen(false)
