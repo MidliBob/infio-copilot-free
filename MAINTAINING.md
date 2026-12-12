@@ -89,6 +89,15 @@ Notes:
   `src/utils/__mocks__/logger.ts` - and then assert on
   `jest.mocked(logger).error/warn/info`. A diagnostic that is printed instead of
   asserted on is a diagnostic nobody checks.
+- Component suites opt into jsdom per file with a `/** @jest-environment jsdom */`
+  docblock (everything else stays on `testEnvironment: 'node'`). `jest.setup.js`
+  sets `IS_REACT_ACT_ENVIRONMENT` for React 18 `act`, and
+  `src/test-utils/render.tsx` mounts through `createRoot`+`act` — there is no
+  testing-library dependency and none is planned. jsdom computes no layout and
+  does not apply `styles.css`: assert DOM contracts there (classes, attributes,
+  absence of inline styles), and pair any class rename/move with
+  `src/styles.test.ts`, which checks both that the rule exists in `styles.css`
+  and that a component still uses the class.
 
 ## Release checklist
 
@@ -151,24 +160,29 @@ Planned. Requirements and steps:
   "rule requires strictNullChecks" meta-errors; frozen as debt in 1.7.9 by
   mistake, unfrozen in 1.7.10); the 1.7.21 flip re-enabled both through
   `strictTypeChecked` — their real findings (3 and 0) went into the
-  re-frozen baseline. Since the flip the baseline is measured UNDER SNC:
-  **99 findings in 41 files** (the 1.7.21 honest re-freeze was
-  756/137, the pre-flip debt 1891/370; the 1.7.22 burn-down took the
+  re-frozen baseline. Since the flip the baseline is measured UNDER SNC.
+  **It is empty now — 0 findings in 0 files**: the 1.7.21 honest re-freeze
+  was 756/137, the pre-flip debt 1891/370; the 1.7.22 burn-down took the
   `no-unsafe-*` aggregate 246 -> 70 and landed at 528/129, the 1.7.23
   series took it to 44 and the baseline to 490/125, the sixteen-patch
   1.7.24 series took the aggregate to 0 and the baseline to 318/95, the
   1.7.25 hotfix repaired the inline workers without touching the ratchet,
   the twelve-patch 1.7.26 series took `no-unnecessary-condition`
-  141 -> 0 and the baseline to 159/56, and the eight-patch 1.7.27 series
-  took `consistent-type-assertions` 42 -> 0 and the baseline to 99/41 —
-  each shrink a plain `--update --batch=14`).
-  `pnpm run lint` still shows the raw ESLint picture (it is red until the
-  debt is burned down — that is expected).
+  141 -> 0 and the baseline to 159/56, the eight-patch 1.7.27 series
+  took `consistent-type-assertions` 42 -> 0 and the baseline to 99/41, and
+  the thirteen-patch 1.7.28 series burned the remaining 99 findings to
+  **0/0** — each shrink a plain `--update --batch=14`).
+  `pnpm run lint` no longer reports errors: after 1.7.28 the only output is
+  `consistent-type-definitions`/`react-hooks` warnings, and the ratchet
+  rejects every new error against the empty baseline.
 - Burning down the debt: fix violations in a file/module, then shrink the
   baseline in the same commit: `node scripts/lint-ratchet.mjs --update`
-  (the script prints the improvements it saw and reminds you). When a rule
-  reaches zero across the baseline, enable it in `.eslintrc.js` and delete it
-  from the forced list in `scripts/lint-ratchet.mjs`.
+  (the script prints the improvements it saw and reminds you). With the
+  baseline empty there is nothing left to graduate by burn-down; the
+  remaining step is to enable the four force-tracked rules (`no-unsafe-*`,
+  `no-unnecessary-condition`) directly in `eslint.config.mjs` and drop them
+  from the forced list in `scripts/lint-ratchet.mjs` — tracked for 1.7.29 so
+  the gate does not change inside the release series.
 - CSS gate = the same **ratchet** pattern (`pnpm run lint:css:ratchet`,
   `scripts/stylelint-ratchet.mjs`, since 1.7.0): the rule set lives in
   `.stylelintrc.json` — correctness rules (invalid hex, duplicate selectors,
@@ -212,7 +226,7 @@ Planned. Requirements and steps:
 - `tsconfig.json` has **`strictNullChecks: true`** (since the 1.7.21 flip;
   the 1.7.20 series burned the 156-error tsc debt down first) — do not
   revert it: `eslint-baseline.json` is frozen UNDER SNC (the 1.7.21
-  re-freeze, re-measured at 99/41 by the 1.7.27 register).
+  re-freeze; the 1.7.28 series burned it to 0/0).
   Flipping back would resurrect ~1150 phantom
   `no-unnecessary-condition` findings against that baseline (the ratchet
   would fail on almost every file), and the two re-enabled rules would
@@ -347,20 +361,27 @@ ones that cannot be fixed by construction are recorded here:
   reproduction of the renderer transport to detect OLLAMA_ORIGINS
   (CORS) blocks; `requestUrl` bypasses CORS and cannot detect them.
 
-Deliberately deferred to planned releases (the burn-down register; all
-counts are the 1.7.27 baseline, measured UNDER `strictNullChecks`:
-99 total in 41 files): inline-styles (40),
-`restrict-plus-operands` (23), `ban-ts-comment` (10 — the remaining
-`nocheck` markers), `prefer-regexp-exec` (10),
-`restrict-template-expressions` (2 — the honest SNC drift frozen by the
-re-freeze), `no-unnecessary-boolean-literal-compare` (2, re-enabled in
-1.7.21) and the small-rule tail. Three rule pools are **struck from this
-register**: the `no-unsafe-*`/`any` debt (the 1.7.24 series, 44 → 0 and
-`no-explicit-any` 16 → 0), `no-unnecessary-condition` (the 1.7.26
+Deliberately deferred to planned releases (the burn-down register):
+**nothing is left**. The 1.7.28 thirteen-patch series burned the last 99
+findings (all measured UNDER `strictNullChecks`): `ban-ts-comment` 10 -> 0
+(the last six `@ts-nocheck` markers plus one dead `@ts-ignore`),
+`restrict-plus-operands` 23 -> 0, `prefer-regexp-exec` 10 -> 0,
+`no-deprecated` 6 -> 0, `no-inline-styles` 40 -> 0 and the ten-finding
+tail (`restrict-template-expressions` 2, `no-unnecessary-template-expression`
+2, `unbound-method` 2, `sort-imports` 2,
+`use-unknown-in-catch-callback-variable` 1, `prefer-const` 1) —
+so `eslint-baseline.json` is now `{"files": {}}` and any new error fails CI
+without frozen debt. Three earlier pools were **struck from this register**
+before it emptied: the `no-unsafe-*`/`any` debt (the 1.7.24 series, 44 → 0
+and `no-explicit-any` 16 → 0), `no-unnecessary-condition` (the 1.7.26
 series, 141 → 0) and `consistent-type-assertions` (the 1.7.27 series,
 42 → 0 — the rule no longer appears in the baseline at all), see the
-history below. `no-useless-default-assignment` is
-active with an empty baseline (any appearance is blocked).
+history below. `no-useless-default-assignment` is active with an empty
+baseline (any appearance is blocked), as is every other rule now.
+`ts-suppressions` shrank 13 -> 2 markers in the same series: only the two
+described `@ts-expect-error` directives remain (`src/core/mcp/McpHub.ts`,
+`src/pgworker/pglite-subpaths.d.ts`); no `@ts-nocheck`/`@ts-ignore` is left
+in `src/`.
 Done and struck from this register: the declarative Settings API
 (1.7.6–1.7.8), the typescript-eslint v8 / ESLint 9 flat-config migration
 (1.7.9), `no-floating-promises` — the first graduated rule (fixed and
@@ -415,18 +436,29 @@ non-null assertions; three tail casts; four tail files with adjacent
 `unbound-method`/`prefer-regexp-exec`/unnecessary-* fixes; and
 `database/json/base.ts`, where `JSON.parse as T` became an abstract
 `parseRow` with zod schemas for the five repositories;
-`eslint-baseline.json` 159/56 → 99/41, `ts-suppressions` 19 → 13). The
+`eslint-baseline.json` 159/56 → 99/41, `ts-suppressions` 19 → 13), and the
+remaining default debt — `ban-ts-comment` 10, `restrict-plus-operands` 23,
+`prefer-regexp-exec` 10, `no-deprecated` 6, `no-inline-styles` 40 and the
+ten-finding tail — by the thirteen-patch 1.7.28 series (two dead modules
+removed — `McpServerManager.ts` and the commented-out POC extractor in
+`extract-text.ts`; the render-plugin `@ts-nocheck` cluster burned; the MCP
+transport plan extracted into a tested `remote-transport.ts` and the SSE
+legacy path isolated; static styles moved to `styles.css` and the
+create-command popover switched to a ref effect; `eslint-baseline.json`
+99/41 → **0/0**, `ts-suppressions` 13 → 2). The
 1.7.25 hotfix in between fixed the inline-worker blob format (a 1.7.23
 regression: the plugin's worker build defaulted to ESM while the blob is
 started as a classic worker); see `classicWorkerBlobGuard` in
 `esbuild.config.mjs`.
-Remaining phase-3
-lint work: keep graduating rules as their counters reach zero (next
-candidates: the 40 inline-style findings, the 23
-`restrict-plus-operands` findings and the 10 `ban-ts-comment` markers),
-and evaluate
-`eslint-plugin-obsidianmd` (the catalog review set) as a separate tracked
-increment.
+Remaining phase-3 lint work: the default debt is gone, so the next
+increment is infrastructural — enable the four force-tracked rules in
+`eslint.config.mjs` (their pools are at zero) and remove them from the
+ratchet's forced list, keep `no-deprecated`/`no-inline-styles`/
+`ban-ts-comment` enabled as regular errors (they already are), and
+evaluate `eslint-plugin-obsidianmd` (the catalog review set) as a separate
+tracked increment. Regression cover for the CSS/JSX burn-down now comes
+from `src/styles.test.ts` and the jsdom component suites (see the test
+notes above), not from a frozen baseline.
 
 ## Roadmap
 
