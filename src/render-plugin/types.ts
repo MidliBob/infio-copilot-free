@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Text } from "@codemirror/state";
 
 export type Suggestion = {

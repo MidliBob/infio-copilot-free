@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Transaction } from "@codemirror/state";
 
 enum UserEvent {
@@ -21,36 +20,43 @@ enum UserEvent {
 	REDO = "redo",
 }
 
-// eslint-disable-next-line @typescript-eslint/no-namespace -- namespace groups internal helpers
-namespace UserEvent {
-	export function isDelete(event: UserEvent) {
-		return event.contains("delete");
-	}
+/**
+ * All enum members as runtime values. String enums have no reverse mapping, so
+ * Object.values() yields exactly the member values - but only because the
+ * helpers below live at module scope: while they were members of a namespace
+ * merged into the enum, Object.values() also returned the helper functions
+ * themselves (the merged enum object carries them as own enumerable
+ * properties). That leaked function source text into values_string().
+ */
+const USER_EVENT_VALUES: readonly UserEvent[] = Object.values(UserEvent)
 
-	export function values_string(): Array<string> {
-		return Object.values(UserEvent).map((event) => event.toString());
-	}
-
-	export function fromString(event: string): UserEvent | null {
-		for (const value of Object.values(UserEvent)) {
-			if (event === value.toString()) {
-				return value;
-			}
-		}
-		return null;
-	}
-
-	export function fromTransaction(transaction: Transaction) {
-		for (const inputType of UserEvent.values_string()) {
-			if (transaction.isUserEvent(inputType)) {
-				const event = UserEvent.fromString(inputType);
-				if (event) {
-					return event;
-				}
-			}
-		}
-		return null;
-	}
+export function isDelete(event: UserEvent): boolean {
+	return event.includes("delete")
 }
 
-export default UserEvent;
+export function values_string(): Array<string> {
+	return USER_EVENT_VALUES.map((event) => event.toString())
+}
+
+export function fromString(event: string): UserEvent | null {
+	for (const value of USER_EVENT_VALUES) {
+		if (event === value.toString()) {
+			return value
+		}
+	}
+	return null
+}
+
+export function fromTransaction(transaction: Transaction): UserEvent | null {
+	for (const inputType of values_string()) {
+		if (transaction.isUserEvent(inputType)) {
+			const event = fromString(inputType)
+			if (event) {
+				return event
+			}
+		}
+	}
+	return null
+}
+
+export default UserEvent

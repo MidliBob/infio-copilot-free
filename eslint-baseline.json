@@ -75,24 +75,6 @@
 		"src/database/json/custom-mode/CustomModeManager.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
-		"src/render-plugin/completion-key-watcher.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/render-plugin/document-changes-listener.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/render-plugin/render-surgestion-plugin.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/render-plugin/states.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/render-plugin/types.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
-		"src/render-plugin/user-event.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
 		"src/settings/components/CheckBoxSettingItem.tsx": {
 			"@typescript-eslint/unbound-method": 1
 		},

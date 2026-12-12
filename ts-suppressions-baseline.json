@@ -7,24 +7,6 @@
 		"src/pgworker/pglite-subpaths.d.ts": {
 			"expectError": 1
 		},
-		"src/render-plugin/completion-key-watcher.ts": {
-			"nocheck": 1
-		},
-		"src/render-plugin/document-changes-listener.ts": {
-			"nocheck": 1
-		},
-		"src/render-plugin/render-surgestion-plugin.ts": {
-			"nocheck": 1
-		},
-		"src/render-plugin/states.ts": {
-			"nocheck": 1
-		},
-		"src/render-plugin/types.ts": {
-			"nocheck": 1
-		},
-		"src/render-plugin/user-event.ts": {
-			"nocheck": 1
-		},
 		"src/utils/extract-text.ts": {
 			"ignore": 1
 		}

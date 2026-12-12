@@ -1,8 +1,7 @@
-// @ts-nocheck
 import { EditorState } from "@codemirror/state";
 import { ViewPlugin, ViewUpdate } from "@codemirror/view";
 
-import UserEvent from "./user-event";
+import UserEvent, { fromTransaction, isDelete } from "./user-event";
 
 export class DocumentChanges {
 	private update: ViewUpdate;
@@ -38,7 +37,7 @@ export class DocumentChanges {
 	public hasUserDeleted(): boolean {
 		const userEvents = this.getUserEvents();
 		return (
-			userEvents.filter((event) => UserEvent.isDelete(event)).length > 0
+			userEvents.filter((event) => isDelete(event)).length > 0
 		);
 	}
 
@@ -57,7 +56,7 @@ export class DocumentChanges {
 	public getUserEvents(): UserEvent[] {
 		const userEvents: UserEvent[] = [];
 		for (const transaction of this.update.transactions) {
-			const event = UserEvent.fromTransaction(transaction);
+			const event = fromTransaction(transaction);
 			if (event) {
 				userEvents.push(event);
 			}
