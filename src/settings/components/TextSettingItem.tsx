@@ -7,7 +7,7 @@ type IProps = {
 	description: string;
 	placeholder: string;
 
-	setValue(value: string): void;
+	setValue: (value: string) => void;
 
 	errorMessage?: string;
 

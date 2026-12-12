@@ -1,5 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronDown, ChevronUp, FileText, Lightbulb, Globe } from 'lucide-react'
+import { ChevronDown, ChevronUp, FileText, Globe, Lightbulb } from 'lucide-react'
 import { useState } from 'react'
 
 import { t } from '../../../lang/helpers'

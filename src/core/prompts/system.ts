@@ -38,7 +38,7 @@ export class SystemPrompt {
 
 	constructor(app: App) {
 		this.app = app
-		this.dataDir = normalizePath(`${ROOT_DIR}`)
+		this.dataDir = normalizePath(ROOT_DIR)
 		void this.ensureDirectory()
 	}
 

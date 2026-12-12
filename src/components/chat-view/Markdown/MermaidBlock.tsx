@@ -11,6 +11,7 @@ import { PreviewView, PreviewViewState } from "../../../PreviewView"
 import { useCopyToClipboard } from "../../../utils/clipboard"
 import { useDebounceEffect } from "../../../utils/useDebounceEffect"
 import { logger } from '../../../utils/logger'
+import { extractErrorMessage } from '../../../utils/network-errors'
 
 // Obsidian 暗色主题配置
 const OBSIDIAN_DARK_THEME = {
@@ -200,9 +201,9 @@ function MermaidBlock({ code }: MermaidBlockProps) {
 						}
 					}
 				})
-				.catch((err: Error) => {
+				.catch((err: unknown) => {
 					logger.warn("Mermaid parse/render failed:", err)
-					setError(err.message || "Failed to render Mermaid diagram")
+					setError(extractErrorMessage(err) || "Failed to render Mermaid diagram")
 				})
 				.finally(() => {
 					setIsLoading(false)

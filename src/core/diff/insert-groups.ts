@@ -13,7 +13,7 @@ export function insertGroups(original: string[], insertGroups: InsertGroup[]): s
 	// Sort groups by index to maintain order
 	insertGroups.sort((a, b) => a.index - b.index)
 
-	let result: string[] = []
+	const result: string[] = []
 	let lastIndex = 0
 
 	insertGroups.forEach(({ index, elements }) => {

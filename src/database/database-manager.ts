@@ -1,7 +1,7 @@
 import { type PGliteWithLive } from '@electric-sql/pglite/dist/live'
 import { App } from 'obsidian'
 
-import { createAndInitDb, PgliteAssets } from '../pgworker'
+import { PgliteAssets, createAndInitDb } from '../pgworker'
 
 import { CommandManager } from './modules/command/command-manager'
 import { ConversationManager } from './modules/conversation/conversation-manager'

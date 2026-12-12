@@ -6,7 +6,7 @@ type IProps = {
 	name: string;
 	description: string;
 
-	setEnabled(value: boolean): void;
+	setEnabled: (value: boolean) => void;
 	enabled: boolean;
 }
 

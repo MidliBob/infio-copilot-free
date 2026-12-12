@@ -136,11 +136,11 @@ const MarkdownWithIcons = ({
 	// Component for markdown content
 	return (
 		<>
-			<div className={`${className}`}>
+			<div className={className}>
 				<span>{iconName && renderIcon()} {renderTitle()}</span>
 				<RawMarkdownBlock
 					content={markdownContent}
-					className={`${className}`}
+					className={className}
 				/>
 			</div>
 			{markdownContent && finish && iconName === "attempt_completion" &&
