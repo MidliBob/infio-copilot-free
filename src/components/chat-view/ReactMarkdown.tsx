@@ -46,17 +46,17 @@ function ReactMarkdown({
 			{blocks.map((block, index) =>
 				block.type === 'think' ? (
 					<MarkdownReasoningBlock
-						key={"reasoning-" + index}
+						key={`reasoning-${String(index)}`}
 						reasoningContent={block.content}
 					/>
 				) : block.type === 'thinking' ? (
 					<RawMarkdownBlock
-						key={"plan-" + index}
+						key={`plan-${String(index)}`}
 						content={block.content}
 					/>
 				) : block.type === 'write_to_file' ? (
 					<MarkdownEditFileBlock
-						key={"write-to-file-" + index}
+						key={`write-to-file-${String(index)}`}
 						applyStatus={applyStatus}
 						mode={block.type}
 						onApply={onApply}
@@ -67,7 +67,7 @@ function ReactMarkdown({
 					</MarkdownEditFileBlock>
 				) : block.type === 'insert_content' ? (
 					<MarkdownEditFileBlock
-						key={"insert-content-" + index}
+						key={`insert-content-${String(index)}`}
 						applyStatus={applyStatus}
 						mode={block.type}
 						onApply={onApply}
@@ -79,7 +79,7 @@ function ReactMarkdown({
 					</MarkdownEditFileBlock>
 				) : block.type === 'search_and_replace' ? (
 					<MarkdownSearchAndReplace
-						key={"search-and-replace-" + index}
+						key={`search-and-replace-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path || ''}
@@ -97,7 +97,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'apply_diff' ? (
 					<MarkdownApplyDiffBlock
-						key={"apply-diff-" + index}
+						key={`apply-diff-${String(index)}`}
 						applyStatus={applyStatus}
 						mode={block.type}
 						onApply={onApply}
@@ -107,7 +107,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'read_file' ? (
 					<MarkdownReadFileBlock
-						key={"read-file-" + index}
+						key={`read-file-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path || ''}
@@ -115,7 +115,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'list_files' ? (
 					<MarkdownListFilesBlock
-						key={"list-files-" + index}
+						key={`list-files-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path}
@@ -124,7 +124,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'match_search_files' ? (
 					<MarkdownMatchSearchFilesBlock
-						key={"match-search-files-" + index}
+						key={`match-search-files-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path || ''}
@@ -133,7 +133,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'regex_search_files' ? (
 					<MarkdownRegexSearchFilesBlock
-						key={"regex-search-files-" + index}
+						key={`regex-search-files-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path || ''}
@@ -142,7 +142,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'semantic_search_files' ? (
 					<MarkdownSemanticSearchFilesBlock
-						key={"semantic-search-files-" + index}
+						key={`semantic-search-files-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						path={block.path || ''}
@@ -151,7 +151,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'attempt_completion' ? (
 					<MarkdownWithIcons
-						key={"attempt-completion-" + index}
+						key={`attempt-completion-${String(index)}`}
 						className="icf-markdown icf-attempt-completion"
 						markdownContent={block.result || ''}
 						finish={block.finish}
@@ -161,7 +161,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'ask_followup_question' ? (
 					<MarkdownWithIcons
-						key={"ask-followup-question-" + index}
+						key={`ask-followup-question-${String(index)}`}
 						className="icf-markdown icf-followup-question"
 						markdownContent={block.question || ''}
 						finish={block.finish}
@@ -171,7 +171,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'switch_mode' ? (
 					<MarkdownSwitchModeBlock
-						key={"switch-mode-" + index}
+						key={`switch-mode-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						mode={block.mode}
@@ -180,7 +180,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'search_web' ? (
 					<MarkdownSearchWebBlock
-						key={"search-web-" + index}
+						key={`search-web-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						query={block.query}
@@ -188,7 +188,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'fetch_urls_content' ? (
 					<MarkdownFetchUrlsContentBlock
-						key={"fetch-urls-content-" + index}
+						key={`fetch-urls-content-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						urls={block.urls}
@@ -196,7 +196,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'use_mcp_tool' ? (
 					<UseMcpToolBlock
-						key={"use-mcp-tool-" + index}
+						key={`use-mcp-tool-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						serverName={block.server_name}
@@ -206,7 +206,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'dataview_query' ? (
 					<MarkdownDataviewQueryBlock
-						key={"dataview-query-" + index}
+						key={`dataview-query-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						query={block.query}
@@ -215,7 +215,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'call_transformations' ? (
 					<MarkdownTransformationToolBlock
-						key={"call-transformations-" + index}
+						key={`call-transformations-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						toolType="call_transformations"
@@ -225,7 +225,7 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'manage_files' ? (
 					<MarkdownManageFilesBlock
-						key={"manage-files-" + index}
+						key={`manage-files-${String(index)}`}
 						applyStatus={applyStatus}
 						onApply={onApply}
 						operations={block.operations}
@@ -234,12 +234,12 @@ function ReactMarkdown({
 					/>
 				) : block.type === 'tool_result' ? (
 					<MarkdownToolResult
-						key={"tool-result-" + index}
+						key={`tool-result-${String(index)}`}
 						content={block.content}
 					/>
 				) : (
 					<RawMarkdownBlock
-						key={"markdown-" + index}
+						key={`markdown-${String(index)}`}
 						content={block.content}
 						className="icf-markdown"
 					/>
