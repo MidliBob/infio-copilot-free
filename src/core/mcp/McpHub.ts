@@ -6,6 +6,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import {
 	CallToolResultSchema,
 	ListResourceTemplatesResultSchema,
@@ -49,11 +50,16 @@ import {
 	typeErrorMessage,
 } from "./config-schema";
 import { logger } from '../../utils/logger'
+import {
+	type RemoteTransportKind,
+	connectRemoteTransport,
+	planRemoteTransports,
+} from "./remote-transport";
 
 export type McpConnection = {
 	server: McpServer
 	client: Client
-	transport: StdioClientTransport | SSEClientTransport | StreamableHTTPClientTransport
+	transport: Transport
 }
 
 
@@ -460,11 +466,15 @@ export class McpHub {
 				},
 			)
 
-			let transport: StdioClientTransport | SSEClientTransport | StreamableHTTPClientTransport
-			// For streamableHttp configs: factory that retries a failed initial
-			// connection over legacy HTTP+SSE (the documented MCP compatibility
-			// pattern for servers predating the 2025-03-26 transport spec).
-			let sseFallback: (() => SSEClientTransport) | null = null
+			let transport: Transport
+			// Set for URL-based servers: the transport plan is built from it after
+			// the config has been normalised.
+			let remoteContext: {
+				url: URL
+				headers: Record<string, string> | undefined
+				kind: RemoteTransportKind
+				onTransportError: (error: Error) => void
+			} | null = null
 
 			// Inject environment variables to the config
 			let configInjected = { ...config };
@@ -492,7 +502,7 @@ export class McpHub {
 				// Defaulting to "." (current working directory, typically the vault root when Obsidian runs it) is a safe bet if not specified.
 				const cwd = configInjected.cwd || ".";
 
-				transport = new StdioClientTransport({
+				const stdioTransport = new StdioClientTransport({
 					command: configInjected.command,
 					args: configInjected.args,
 					cwd: cwd,
@@ -505,9 +515,9 @@ export class McpHub {
 				})
 
 				// Set up stdio specific error handling
-				transport.onerror = this.makeTransportErrorHandler(name, source)
+				stdioTransport.onerror = this.makeTransportErrorHandler(name, source)
 
-				transport.onclose = () => {
+				stdioTransport.onclose = () => {
 					const connection = this.findConnection(name)
 					if (connection) {
 						connection.server.status = "disconnected"
@@ -517,8 +527,8 @@ export class McpHub {
 
 				// transport.stderr is only available after the process has been started. However we can't start it separately from the .connect() call because it also starts the transport. And we can't place this after the connect call since we need to capture the stderr stream before the connection is established, in order to capture errors during the connection process.
 				// As a workaround, we start the transport ourselves, and then monkey-patch the start method to no-op so that .connect() doesn't try to start it again.
-				await transport.start()
-				const stderrStream = transport.stderr
+				await stdioTransport.start()
+				const stderrStream = stdioTransport.stderr
 				if (stderrStream) {
 					stderrStream.on("data", (data: Buffer) => {
 						const output = data.toString()
@@ -543,26 +553,26 @@ export class McpHub {
 				} else {
 					logger.error(`No stderr stream for ${name}`)
 				}
-				transport.start = async () => { } // No-op now, .connect() won't fail
+				stdioTransport.start = async () => { } // No-op now, .connect() won't fail
+				transport = stdioTransport
 			} else {
 				// HTTP-based connection: Streamable HTTP (current MCP transport)
 				// or legacy HTTP+SSE (explicit type: "sse")
 				const serverUrl = new URL(configInjected.url)
 				const headers = configInjected.headers
 				const onTransportError = this.makeTransportErrorHandler(name, source)
-				if (configInjected.type === "streamableHttp") {
-					transport = new StreamableHTTPClientTransport(serverUrl, {
-						requestInit: {
-							headers,
-						},
-					})
-					transport.onerror = onTransportError
-					// Legacy HTTP+SSE servers answer the Streamable HTTP initialize
-					// POST with 4xx; that is the documented signal to retry over SSE.
-					sseFallback = () => this.createSseTransport(serverUrl, headers, onTransportError)
-				} else {
-					transport = this.createSseTransport(serverUrl, headers, onTransportError)
+				remoteContext = {
+					url: serverUrl,
+					headers,
+					kind: configInjected.type,
+					onTransportError,
 				}
+				// Legacy HTTP+SSE servers answer the Streamable HTTP initialize
+				// POST with 4xx; that signal makes connectRemoteTransport retry
+				// the same URL over SSE.
+				transport = configInjected.type === "streamableHttp"
+					? this.createStreamableHttpTransport(serverUrl, headers, onTransportError)
+					: this.createSseTransport(serverUrl, headers, onTransportError)
 			}
 
 			const connection: McpConnection = {
@@ -580,27 +590,29 @@ export class McpHub {
 			}
 			this.connections.push(connection)
 
-			// Connect (this will automatically start the transport)
-			try {
+			// Connect (this will automatically start the transport). URL-based
+			// servers go through the shared plan: Streamable HTTP first, legacy
+			// HTTP+SSE as the documented fallback.
+			const httpContext = remoteContext
+			if (httpContext === null) {
 				await client.connect(transport)
-			} catch (connectError) {
-				if (!sseFallback) {
-					throw connectError
-				}
-				// MCP backwards compatibility: a legacy HTTP+SSE server rejects the
-				// Streamable HTTP handshake, so retry the same URL over SSE.
-				logger.warn(
-					`Streamable HTTP connection to "${name}" failed, falling back to legacy SSE transport:`,
-					connectError,
+			} else {
+				const connected = await connectRemoteTransport(
+					client,
+					planRemoteTransports(
+						httpContext.kind,
+						() => transport,
+						() => this.createSseTransport(httpContext.url, httpContext.headers, httpContext.onTransportError),
+					),
+					(next, error) => {
+						logger.warn(
+							`Connection to "${name}" over ${httpContext.kind} failed, falling back to ${next.kind} transport:`,
+							error,
+						)
+					},
 				)
-				try {
-					await transport.close()
-				} catch (closeError) {
-					logger.debug(`Ignoring close error of the failed Streamable HTTP transport for "${name}":`, closeError)
-				}
-				transport = sseFallback()
+				transport = connected.transport
 				connection.transport = transport
-				await client.connect(transport)
 			}
 			connection.server.status = "connected"
 			connection.server.error = ""
@@ -637,6 +649,24 @@ export class McpHub {
 	}
 
 	/**
+	 * Creates the current MCP transport: Streamable HTTP. A server that rejects
+	 * its handshake is retried over legacy HTTP+SSE by connectRemoteTransport.
+	 */
+	private createStreamableHttpTransport(
+		url: URL,
+		headers: Record<string, string> | undefined,
+		onerror: (error: Error) => void,
+	): Transport {
+		const transport = new StreamableHTTPClientTransport(url, {
+			requestInit: {
+				headers,
+			},
+		})
+		transport.onerror = onerror
+		return transport
+	}
+
+	/**
 	 * Creates the legacy HTTP+SSE transport. ReconnectingEventSource keeps the
 	 * stream alive across brief network drops; the SDK picks the global
 	 * EventSource up when the transport starts. Streamable HTTP does not need
@@ -646,13 +676,16 @@ export class McpHub {
 		url: URL,
 		headers: Record<string, string> | undefined,
 		onerror: (error: Error) => void,
-	): SSEClientTransport {
+	): Transport {
 		// Configure ReconnectingEventSource options
 		const reconnectingEventSourceOptions = {
 			max_retry_time: 5000, // Maximum retry time in milliseconds
 			withCredentials: headers?.["Authorization"] ? true : false, // Enable credentials if Authorization header exists
 		}
 		global.EventSource = ReconnectingEventSource
+		// The MCP SDK deprecates SSE but documents it as required for servers
+		// that still use the legacy HTTP+SSE transport during the migration period.
+		// eslint-disable-next-line @typescript-eslint/no-deprecated -- legacy SSE servers
 		const transport = new SSEClientTransport(url, {
 			requestInit: {
 				headers,

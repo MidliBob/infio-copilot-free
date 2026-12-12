@@ -44,7 +44,7 @@ class ConfirmModal extends Modal {
 		buttons.addButton((button) => {
 			button.setButtonText(this.options.confirmText ?? t('modals.confirm'))
 			if (this.options.danger) {
-				button.setWarning()
+				button.setDestructive()
 			}
 			button.setCta()
 			button.onClick(() => {

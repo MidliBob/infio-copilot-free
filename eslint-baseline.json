@@ -50,9 +50,6 @@
 		"src/core/diff/insert-groups.ts": {
 			"prefer-const": 1
 		},
-		"src/core/mcp/McpHub.ts": {
-			"@typescript-eslint/no-deprecated": 5
-		},
 		"src/core/prompts/system.ts": {
 			"@typescript-eslint/no-unnecessary-template-expression": 1
 		},
@@ -70,9 +67,6 @@
 		},
 		"src/settings/components/TriggerSettings.tsx": {
 			"no-inline-styles/no-inline-styles": 3
-		},
-		"src/utils/modal-dialogs.ts": {
-			"@typescript-eslint/no-deprecated": 1
 		}
 	}
 }
