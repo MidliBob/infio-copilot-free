@@ -7,9 +7,6 @@
 		"src/core/mcp/McpHub.ts": {
 			"expectError": 1
 		},
-		"src/event-listener.ts": {
-			"nocheck": 1
-		},
 		"src/pgworker/pglite-subpaths.d.ts": {
 			"expectError": 1
 		},

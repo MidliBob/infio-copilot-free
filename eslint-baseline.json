@@ -78,9 +78,6 @@
 		"src/database/json/custom-mode/CustomModeManager.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 1
 		},
-		"src/event-listener.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
 		"src/render-plugin/completion-key-watcher.ts": {
 			"@typescript-eslint/ban-ts-comment": 1
 		},
