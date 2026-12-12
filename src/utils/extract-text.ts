@@ -1,3 +1,6 @@
+// "12 | content" / " 3 | content" - the prefix stripLineNumbers removes.
+const LINE_NUMBER_PREFIX_PATTERN = /^\s*\d+\s+\|(?!\|)\s?(.*)$/
+
 export function addLineNumbers(content: string, startLine: number = 1): string {
 	const lines = content.split("\n")
 	const maxLineNumberWidth = String(startLine + lines.length - 1).length
@@ -26,7 +29,7 @@ export function stripLineNumbers(content: string): string {
 	// Process each line
 	const processedLines = lines.map((line) => {
 		// Match line number pattern and capture everything after the pipe
-		const match = line.match(/^\s*\d+\s+\|(?!\|)\s?(.*)$/)
+		const match = LINE_NUMBER_PREFIX_PATTERN.exec(line)
 		return match ? match[1] : line
 	})
 

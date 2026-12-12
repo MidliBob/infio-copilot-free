@@ -5,6 +5,13 @@ import { DiffResult, DiffStrategy } from "../types"
 
 const BUFFER_LINES = 20 // Number of extra context lines to show before and after matches
 
+// The diff block markers the model emits around search/replace content.
+const SEARCH_REPLACE_BLOCK_PATTERN =
+	/<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n([\s\S]*?)\n?>>>>>>> REPLACE/
+
+// Leading tabs/spaces of a line, used to preserve indentation on apply.
+const LEADING_WHITESPACE_PATTERN = /^[\t ]*/
+
 function getSimilarity(original: string, search: string): number {
 	if (search === "") {
 		return 1
@@ -113,7 +120,7 @@ Your search/replace content here
 		endLine?: number,
 	): Promise<DiffResult> {
 		// Extract the search and replace blocks
-		const match = diffContent.match(/<<<<<<< SEARCH\n([\s\S]*?)\n?=======\n([\s\S]*?)\n?>>>>>>> REPLACE/)
+		const match = SEARCH_REPLACE_BLOCK_PATTERN.exec(diffContent)
 		if (!match) {
 			return {
 				success: false,
@@ -259,13 +266,13 @@ Your search/replace content here
 
 		// Get the exact indentation (preserving tabs/spaces) of each line
 		const originalIndents = matchedLines.map((line) => {
-			const match = line.match(/^[\t ]*/)
+			const match = LEADING_WHITESPACE_PATTERN.exec(line)
 			return match ? match[0] : ""
 		})
 
 		// Get the exact indentation of each line in the search block
 		const searchIndents = searchLines.map((line) => {
-			const match = line.match(/^[\t ]*/)
+			const match = LEADING_WHITESPACE_PATTERN.exec(line)
 			return match ? match[0] : ""
 		})
 
@@ -275,7 +282,7 @@ Your search/replace content here
 			const matchedIndent = originalIndents[0] || ""
 
 			// Get the current line's indentation relative to the search content
-			const currentIndentMatch = line.match(/^[\t ]*/)
+			const currentIndentMatch = LEADING_WHITESPACE_PATTERN.exec(line)
 			const currentIndent = currentIndentMatch ? currentIndentMatch[0] : ""
 			const searchBaseIndent = searchIndents[0] || ""
 

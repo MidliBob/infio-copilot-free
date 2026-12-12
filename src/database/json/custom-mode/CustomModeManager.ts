@@ -31,9 +31,7 @@ export class CustomModeManager extends AbstractJsonRepository<
 	}
 
 	protected parseFileName(fileName: string): CustomModeMetadata | null {
-		const match = fileName.match(
-			new RegExp(`^v${String(CUSTOM_MODE_SCHEMA_VERSION)}_(.+)_([0-9a-f-]+)\\.json$`),
-		)
+		const match = new RegExp(`^v${String(CUSTOM_MODE_SCHEMA_VERSION)}_(.+)_([0-9a-f-]+)\\.json$`).exec(fileName)
 		if (!match) return null
 
 		const encodedName = match[1]

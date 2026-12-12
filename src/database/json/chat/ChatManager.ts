@@ -59,7 +59,7 @@ export class ChatManager extends AbstractJsonRepository<
 		const regex = new RegExp(
 			`^v2_(.+)_(\\d+)_([0-9a-f-]+)(?:_([^_]+))?\\.json$`,
 		)
-		const match = fileName.match(regex)
+		const match = regex.exec(fileName)
 
 		if (!match) return null
 
@@ -93,7 +93,7 @@ export class ChatManager extends AbstractJsonRepository<
 		const regex = new RegExp(
 			`^v1_(.+)_(\\d+)_([0-9a-f-]+)(?:_([^_]+))?\\.json$`,
 		)
-		const match = fileName.match(regex)
+		const match = regex.exec(fileName)
 
 		if (!match) return null
 

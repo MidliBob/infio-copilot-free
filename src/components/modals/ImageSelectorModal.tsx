@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 
 import { t } from '../../lang/helpers'
 
+const IMAGE_EXTENSION_PATTERN = /png|jpg|jpeg|gif|svg/i
+
 type ImageSelectorProps = {
   onClose: () => void
   onSelectImages: (files: File[]) => void
@@ -22,7 +24,7 @@ const ImageSelector: React.FC<ImageSelectorProps> = ({
 
   useEffect(() => {
     const images = app.vault.getFiles()
-      .filter((file) => file.extension.match(/png|jpg|jpeg|gif|svg/i))
+      .filter((file) => IMAGE_EXTENSION_PATTERN.exec(file.extension))
       .filter((file) =>
         searchTerm ? file.path.toLowerCase().includes(searchTerm.toLowerCase()) : true
       )

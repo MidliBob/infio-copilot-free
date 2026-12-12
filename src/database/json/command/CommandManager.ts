@@ -31,9 +31,7 @@ export class CommandManager extends AbstractJsonRepository<
 	}
 
 	protected parseFileName(fileName: string): CommandMetadata | null {
-		const match = fileName.match(
-			new RegExp(`^v${String(COMMAND_SCHEMA_VERSION)}_(.+)_([0-9a-f-]+)\\.json$`),
-		)
+		const match = new RegExp(`^v${String(COMMAND_SCHEMA_VERSION)}_(.+)_([0-9a-f-]+)\\.json$`).exec(fileName)
 		if (!match) return null
 
 		const encodedName = match[1]
