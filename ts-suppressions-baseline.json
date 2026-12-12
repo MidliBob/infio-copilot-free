@@ -7,9 +7,6 @@
 		"src/core/mcp/McpHub.ts": {
 			"expectError": 1
 		},
-		"src/core/mcp/McpServerManager.ts": {
-			"nocheck": 1
-		},
 		"src/event-listener.ts": {
 			"nocheck": 1
 		},
