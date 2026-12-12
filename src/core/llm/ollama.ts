@@ -1,11 +1,10 @@
-// @ts-nocheck
 /**
  * This provider is nearly identical to OpenAICompatibleProvider, but uses a custom OpenAI client
  * (NoStainlessOpenAI) to work around CORS issues specific to Ollama.
  */
 
 import OpenAI from 'openai'
-import { FinalRequestOptions } from 'openai/core'
+import type { FinalRequestOptions, Headers as OpenAIHeaders } from 'openai/core'
 
 import { LLMModel } from '../../types/llm/model'
 import {
@@ -24,10 +23,35 @@ import { BaseLLMProvider } from './base'
 import { LLMBaseUrlNotSetException } from './exception'
 import { OpenAIMessageAdapter } from './openai-message-adapter'
 
+/**
+ * Removes the Stainless telemetry headers (x-stainless-*) from a built
+ * request's header bag. Ollama's CORS proxy rejects them, which is the whole
+ * reason this client exists.
+ *
+ * The parameter is `unknown` because `RequestInit.headers` is `HeadersInit`:
+ * only the plain record the OpenAI client actually materialises carries the
+ * keys to strip. For a Headers-like object or an array of [name, value] pairs
+ * there is nothing to delete - the previous `Object.keys()` loop found nothing
+ * there either - so both shapes are returned untouched.
+ */
+export function stripStainlessHeaders(headers: unknown): void {
+	if (typeof headers !== 'object' || headers === null || Array.isArray(headers)) {
+		return
+	}
+	if ('get' in headers && typeof headers.get === 'function') {
+		return
+	}
+	for (const key of Object.keys(headers)) {
+		if (key.startsWith('x-stainless')) {
+			Reflect.deleteProperty(headers, key)
+		}
+	}
+}
+
 export class NoStainlessOpenAI extends OpenAI {
-	defaultHeaders() {
-		// 获取父类的默认头部，包含 Authorization
-		const parentHeaders = super.defaultHeaders()
+	protected defaultHeaders(opts: FinalRequestOptions): OpenAIHeaders {
+		// Parent defaults include the Authorization header built from opts.
+		const parentHeaders = super.defaultHeaders(opts)
 		return {
 			...parentHeaders,
 			Accept: 'application/json',
@@ -40,13 +64,7 @@ export class NoStainlessOpenAI extends OpenAI {
 		{ retryCount = 0 }: { retryCount?: number } = {},
 	): { req: RequestInit; url: string; timeout: number } {
 		const req = super.buildRequest(options, { retryCount })
-		const headers: Record<string, string> = req.req.headers
-		Object.keys(headers).forEach((k) => {
-			if (k.startsWith('x-stainless')) {
-				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- key is computed at runtime
-				delete headers[k]
-			}
-		})
+		stripStainlessHeaders(req.req.headers)
 		return req
 	}
 }
@@ -112,7 +130,9 @@ export class OllamaProvider implements BaseLLMProvider {
 
 	// The streaming fetch fires on first read, so mid-stream failures
 	// (the common "Failed to fetch" case) get the same treatment.
-	async *withOllamaHints(stream) {
+	async *withOllamaHints(
+		stream: AsyncIterable<LLMResponseStreaming>,
+	): AsyncGenerator<LLMResponseStreaming> {
 		try {
 			for await (const chunk of stream) {
 				yield chunk

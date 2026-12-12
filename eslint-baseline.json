@@ -57,9 +57,6 @@
 		"src/core/diff/strategies/search-replace.ts": {
 			"@typescript-eslint/prefer-regexp-exec": 4
 		},
-		"src/core/llm/ollama.ts": {
-			"@typescript-eslint/ban-ts-comment": 1
-		},
 		"src/core/mcp/McpHub.ts": {
 			"@typescript-eslint/no-deprecated": 5
 		},
