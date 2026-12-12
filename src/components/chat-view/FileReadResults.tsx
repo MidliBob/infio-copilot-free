@@ -66,12 +66,7 @@ export default function FileReadResults({
 				</div>
 			</div>
 			{isOpen && (
-				<div
-					style={{
-						display: 'flex',
-						flexDirection: 'column',
-					}}
-				>
+				<div className="icf-result-list">
 					{fileContents.map((fileResult, index) => (
 						<FileReadItem key={`${fileResult.path}-${String(index)}`} fileResult={fileResult} />
 					))}

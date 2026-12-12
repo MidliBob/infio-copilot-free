@@ -127,12 +127,7 @@ export default function CommandPlugin() {
 			) =>
 				anchorElementRef.current && searchResults.length
 					? createPortal(
-						<div
-							className="icf-popover"
-							style={{
-								position: 'fixed',
-							}}
-						>
+						<div className="icf-popover icf-popover--fixed">
 							<ul>
 								{options.map((option, i: number) => (
 									<CommandMenuItem

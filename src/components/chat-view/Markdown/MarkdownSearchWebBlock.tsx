@@ -54,7 +54,7 @@ export default function MarkdownWebSearchBlock({
 				</div>
 				<div className={'icf-chat-code-block-header-button'}>
 					<button
-						style={{ color: '#008000' }}
+						className="icf-apply-action"
 						disabled={true}
 					>
 						{

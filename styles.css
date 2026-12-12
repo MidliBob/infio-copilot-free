@@ -2264,6 +2264,45 @@ button.icf-chat-input-model-select {
 	padding: 2px 12px;
 }
 
+/* Inline-style burn-down (chat components + settings): static presentation
+   moved out of JSX style attributes. Dynamic positioning stays inline. */
+.icf-result-list {
+	display: flex;
+	flex-direction: column;
+}
+.icf-apply-action {
+	color: #008000;
+}
+.icf-file-input-hidden {
+	display: none;
+}
+.icf-chat-editor-transparent {
+	background: transparent;
+}
+.icf-popover--fixed {
+	position: fixed;
+}
+.icf-few-shot-row {
+	display: flex;
+}
+.icf-few-shot-example {
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.icf-few-shot-block {
+	display: block;
+	border-top: 0;
+}
+.icf-setting-field-wide {
+	width: 100%;
+	text-align: left;
+}
+.icf-setting-control-block {
+	display: block;
+}
+.icf-trigger-value-input {
+	white-space: pre-wrap;
+}
+
 /* Declarative settings (Obsidian 1.13+): the About banner is mounted
    through a render definition; hide the empty name/description column
    and let the control span the row so the banner renders full-width */

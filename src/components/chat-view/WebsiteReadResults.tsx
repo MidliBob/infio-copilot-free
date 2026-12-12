@@ -79,12 +79,7 @@ export default function WebsiteReadResults({
 				</div>
 			</div>
 			{isOpen && (
-				<div
-					style={{
-						display: 'flex',
-						flexDirection: 'column',
-					}}
-				>
+				<div className="icf-result-list">
 					{websiteContents.map((websiteResult, index) => (
 						<WebsiteReadItem key={`${websiteResult.url}-${String(index)}`} websiteResult={websiteResult} />
 					))}

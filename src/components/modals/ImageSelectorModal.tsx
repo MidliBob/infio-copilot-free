@@ -56,7 +56,7 @@ const ImageSelector: React.FC<ImageSelectorProps> = ({
             accept="image/*"
             multiple
             onChange={handleFileUpload}
-            style={{ display: 'none' }}
+            className="icf-file-input-hidden"
           />
         </label>
       </div>

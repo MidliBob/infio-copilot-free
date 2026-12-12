@@ -66,7 +66,7 @@ export function CreateNewFileButton({ message }: { message: string }) {
 		<Tooltip.Provider delayDuration={0}>
 			<Tooltip.Root>
 				<Tooltip.Trigger asChild>
-					<button style={{ color: '#008000' }}>
+					<button className="icf-apply-action">
 						{created ? (
 							<Check
 								size={12}

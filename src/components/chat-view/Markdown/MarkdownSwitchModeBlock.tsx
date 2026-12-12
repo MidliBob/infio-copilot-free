@@ -46,7 +46,7 @@ export default function MarkdownSwitchModeBlock({
 				<div className={'icf-chat-code-block-header-button'}>
 					<button
 						onClick={() => void handleApply()}
-						style={{ color: '#008000' }}
+						className="icf-apply-action"
 						disabled={applyStatus !== ApplyStatus.Idle || applying}
 					>
 						{applyStatus === ApplyStatus.Idle ? (

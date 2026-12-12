@@ -79,7 +79,7 @@ export default function FewShotExampleSettings(
 
 	return (
 		<div>
-			<div className="setting-item" style={{ display: "flex" }}>
+			<div className="setting-item icf-few-shot-row">
 				<div className="setting-item-info">
 					<div className="setting-item-name">{props.name}</div>
 
@@ -94,7 +94,7 @@ export default function FewShotExampleSettings(
 						</div>
 					)}
 				</div>
-				<div style={{ top: 0, right: 0 }}>
+				<div>
 					<span
 						className="clickable-icon setting-editor-extra-setting-button"
 						aria-label="Add"
@@ -121,18 +121,15 @@ export default function FewShotExampleSettings(
 			{props.fewShotExamples.map((example, index) => (
 				<div
 					key={`few-shot-example-${String(index)}`}
-					style={{
-						borderBottom:
-							"1px solid var(--background-modifier-border)",
-					}}
+					className="icf-few-shot-example"
 				>
-					<div className="setting-item" style={{ display: "flex" }}>
+					<div className="setting-item icf-few-shot-row">
 						<div className="setting-item-info">
 							<div className="setting-item-name">
 								Example {index + 1}
 							</div>
 						</div>
-						<div style={{ top: 0, right: 0 }}>
+						<div>
 							<span
 								className="clickable-icon setting-editor-extra-setting-button"
 								aria-label="Remove"
@@ -156,14 +153,10 @@ export default function FewShotExampleSettings(
 							</span>
 						</div>
 					</div>
-					<div
-						className="setting-item"
-						style={{ display: "block", borderTop: 0 }}
-					>
+					<div className="setting-item icf-few-shot-block">
 						<div className="setting-item-control">
 							<div
-								className="setting-item-name"
-								style={{ textAlign: "left", width: "100%" }}
+								className="setting-item-name icf-setting-field-wide"
 							>
 								Context
 							</div>
@@ -179,18 +172,14 @@ export default function FewShotExampleSettings(
 								))}
 							</select>
 						</div>
-						<div
-							className="setting-item-control"
-							style={{ display: "block" }}
-						>
+						<div className="setting-item-control icf-setting-control-block">
 							<div
-								className="setting-item-name"
-								style={{ width: "100%", textAlign: "left" }}
+								className="setting-item-name icf-setting-field-wide"
 							>
 								Human message
 							</div>
 							{props.errorMessages.get(`fewShotExamples.${String(index)}.input`) !== undefined && (
-								<div className="setting-item-description" style={{ width: "100%", textAlign: "left" }}>
+								<div className="setting-item-description icf-setting-field-wide">
 									<span className={"mod-warning"}>
 										{props.errorMessages.get(`fewShotExamples.${String(index)}.input`)}
 									</span>
@@ -199,18 +188,16 @@ export default function FewShotExampleSettings(
 							<textarea
 								className="icf-autocomplete-setting-item-textarea"
 								rows={5}
-								style={{ width: "100%" }}
 								value={example.input}
 								onChange={onChangeInput(index)}
 							/>
 							<div
-								className="setting-item-name"
-								style={{ width: "100%", textAlign: "left" }}
+								className="setting-item-name icf-setting-field-wide"
 							>
 								Assistant message
 							</div>
 							{props.errorMessages.get(`fewShotExamples.${String(index)}.answer`) !== undefined && (
-								<div className="setting-item-description" style={{ width: "100%", textAlign: "left" }}>
+								<div className="setting-item-description icf-setting-field-wide">
 									<span className={"mod-warning"}>
 										{props.errorMessages.get(`fewShotExamples.${String(index)}.answer`)}
 									</span>
@@ -219,7 +206,6 @@ export default function FewShotExampleSettings(
 							<textarea
 								className="icf-autocomplete-setting-item-textarea"
 								rows={5}
-								style={{ width: "100%" }}
 								value={example.answer}
 								onChange={onAnswerInput(index)}
 							/>

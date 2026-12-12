@@ -241,12 +241,7 @@ export default function NewMentionsPlugin({
 			) =>
 				anchorElementRef.current && results.length
 					? createPortal(
-						<div
-							className="icf-popover"
-							style={{
-								position: 'fixed',
-							}}
-						>
+						<div className="icf-popover icf-popover--fixed">
 							<ul>
 								{options.map((option, i: number) => (
 									<MentionsTypeaheadMenuItem

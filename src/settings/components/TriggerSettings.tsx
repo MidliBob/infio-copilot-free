@@ -94,7 +94,7 @@ function TriggerSettings(props: IProps): React.JSX.Element {
 					key={`setting-list-item-${name.replace(" ", "-")}-${String(index)}`}
 				>
 					{(props.errorMessages.get(`triggers.${String(index)}.value`) !== undefined || props.errorMessages.get(`triggers.${String(index)}.type`) !== undefined) && (
-						<div className="setting-item-description" style={{ width: "100%", textAlign: "left" }}>
+						<div className="setting-item-description icf-setting-field-wide">
 							{props.errorMessages.get(`triggers.${String(index)}.value`) !== undefined && (
 								<span className={"mod-warning"}>
 									{props.errorMessages.get(`triggers.${String(index)}.value`)}
@@ -122,7 +122,7 @@ function TriggerSettings(props: IProps): React.JSX.Element {
 								</option>
 							</select>
 							<input
-								style={{ whiteSpace: "pre-wrap" }}
+								className="icf-trigger-value-input"
 								type="text"
 								placeholder={"TODO..."}
 								value={encodeHiddenCharacters(trigger.value)}

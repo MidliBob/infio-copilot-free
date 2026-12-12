@@ -1,47 +1,8 @@
 {
 	"$comment": "Frozen ESLint error debt per file/rule. Regenerate ONLY with: node scripts/lint-ratchet.mjs --update. See scripts/lint-ratchet.mjs header and MAINTAINING.md.",
 	"files": {
-		"src/components/chat-view/FileReadResults.tsx": {
-			"no-inline-styles/no-inline-styles": 2
-		},
-		"src/components/chat-view/Markdown/MarkdownApplyDiffBlock.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/Markdown/MarkdownSearchWebBlock.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/Markdown/MarkdownSwitchModeBlock.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/Markdown/MarkdownWithIcon.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/SimilaritySearchResults.tsx": {
-			"no-inline-styles/no-inline-styles": 2
-		},
-		"src/components/chat-view/WebsiteReadResults.tsx": {
-			"no-inline-styles/no-inline-styles": 2
-		},
-		"src/components/chat-view/chat-input/LexicalContentEditable.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/chat-input/plugins/command/CommandPlugin.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
 		"src/components/chat-view/chat-input/plugins/command/CreateCommandPopoverPlugin.tsx": {
 			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/chat-view/chat-input/plugins/mention/MentionPlugin.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/components/modals/ImageSelectorModal.tsx": {
-			"no-inline-styles/no-inline-styles": 1
-		},
-		"src/settings/components/FewShotExampleSettings.tsx": {
-			"no-inline-styles/no-inline-styles": 22
-		},
-		"src/settings/components/TriggerSettings.tsx": {
-			"no-inline-styles/no-inline-styles": 3
 		}
 	}
 }

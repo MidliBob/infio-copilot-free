@@ -57,12 +57,7 @@ export default function SimilaritySearchResults({
 					{t('chat.searchResults.showReferencedDocuments')}	({similaritySearchResults.length})</div>
 			</div>
 			{isOpen && (
-				<div
-					style={{
-						display: 'flex',
-						flexDirection: 'column',
-					}}
-				>
+				<div className="icf-result-list">
 					{similaritySearchResults.map((chunk) => (
 						<SimiliartySearchItem key={chunk.id} chunk={chunk} />
 					))}
