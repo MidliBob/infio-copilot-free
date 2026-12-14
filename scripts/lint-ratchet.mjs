@@ -18,16 +18,14 @@
  *                                            with OOM (NODE_OPTIONS applies
  *                                            to the children as well)
  *
- * Rules that are switched off in eslint.config.mjs but tracked here (the
- * phase-2/phase-3 ratchet scope): no-unsafe-assignment,
- * no-unsafe-member-access, no-unsafe-call (frozen since 1.5.5) plus
- * no-unnecessary-condition (added to the freeze in 1.7.9 — it had never
- * been measured before). They are force-enabled for this run only, so the
- * baseline already accounts for them and enabling a rule in
- * eslint.config.mjs later is a no-op for the ratchet.
- * (no-floating-promises graduated from this list in 1.7.10 and
- * no-misused-promises in 1.7.12: their last findings were fixed and both
- * rules are enabled in eslint.config.mjs.)
+ * Since 1.7.30 no rule is force-enabled here: the four rules that used to be
+ * switched off in eslint.config.mjs and forced on for this run
+ * (no-unsafe-assignment, no-unsafe-member-access, no-unsafe-call,
+ * no-unnecessary-condition) are regular 'error' entries in the project
+ * config now, and eslint-baseline.json is empty ({"files": {}}). The ratchet
+ * therefore lints with the project config as-is and any new error is a
+ * regression. Earlier graduations from the forced list: no-floating-promises
+ * in 1.7.10 and no-misused-promises in 1.7.12.
  *
  * Only error-severity violations are tracked (warnings never failed CI and
  * still don't). Parse errors are tracked under the pseudo-rule "(parse)".
@@ -44,13 +42,6 @@ import { fileURLToPath } from 'node:url'
 const scriptPath = fileURLToPath(import.meta.url)
 const repoRoot = resolve(dirname(scriptPath), '..')
 const BASELINE_PATH = join(repoRoot, 'eslint-baseline.json')
-
-const TRACKED_FORCED_RULES = {
-	'@typescript-eslint/no-unsafe-assignment': 'error',
-	'@typescript-eslint/no-unsafe-member-access': 'error',
-	'@typescript-eslint/no-unsafe-call': 'error',
-	'@typescript-eslint/no-unnecessary-condition': 'error',
-}
 
 function parseArgs(argv) {
 	const args = { update: false, batch: 0, filesFrom: null, emitJson: null }
@@ -124,7 +115,6 @@ function total(counts) {
 function makeEngine() {
 	return new ESLint({
 		cwd: repoRoot,
-		overrideConfig: { rules: TRACKED_FORCED_RULES },
 	})
 }
 

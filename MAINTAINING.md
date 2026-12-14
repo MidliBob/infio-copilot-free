@@ -157,10 +157,12 @@ Planned. Requirements and steps:
   *new* violation fails CI. Since 1.7.9 the toolchain is **ESLint 9 (flat
   config `eslint.config.mjs`) + typescript-eslint 8** (`strictTypeChecked` +
   `projectService`; the old eslintrc, the "unsupported TypeScript" banner and
-  the dead css-modules/neverthrow plugin deps are gone). Four debt rules are
-  switched off in the config but force-tracked by the ratchet:
-  `no-unsafe-assignment/member-access/call` (frozen since 1.5.5) and
-  `no-unnecessary-condition` (frozen in 1.7.9).
+  the dead css-modules/neverthrow plugin deps are gone). Since 1.7.30 no
+  rule is force-tracked off: the four rules that used to be parked at `'off'`
+  while their pools were frozen — `no-unsafe-assignment/member-access/call`
+  (frozen since 1.5.5) and `no-unnecessary-condition` (frozen in 1.7.9) — are
+  regular `'error'` entries in `eslint.config.mjs`, and the forced list in
+  `scripts/lint-ratchet.mjs` is gone.
   `no-floating-promises` graduated in 1.7.10 and `no-misused-promises` in
   1.7.12 (all 65 findings fixed: void-wrapped JSX handlers, sync callbacks
   with an inner void-IIFE/`.catch`, explicit null checks instead of Promise
@@ -187,15 +189,16 @@ Planned. Requirements and steps:
   `consistent-type-definitions`/`react-hooks` warnings, and the ratchet
   rejects every new error against the empty baseline. The 1.7.29 catalog
   hotfix kept the baseline empty: it removed the only inline disable of
-  `no-deprecated` and replaced it with a guarded namespace access.
-- Burning down the debt: fix violations in a file/module, then shrink the
-  baseline in the same commit: `node scripts/lint-ratchet.mjs --update`
-  (the script prints the improvements it saw and reminds you). With the
-  baseline empty there is nothing left to graduate by burn-down; the
-  remaining step is to enable the four force-tracked rules (`no-unsafe-*`,
-  `no-unnecessary-condition`) directly in `eslint.config.mjs` and drop them
-  from the forced list in `scripts/lint-ratchet.mjs` — tracked for the 1.7.30
-  series so the gate does not change inside a release series.
+  `no-deprecated` and replaced it with a guarded namespace access. The
+  1.7.30 infra patch enabled the four formerly force-tracked rules in the
+  config; the baseline stayed 0/0.
+- Keeping the baseline empty: fix violations in a file/module, then shrink
+  the baseline in the same commit: `node scripts/lint-ratchet.mjs --update`
+  (the script prints the improvements it saw and reminds you). There is
+  nothing left to force-track or graduate: `eslint-baseline.json` is
+  `{"files": {}}`, every rule is on in `eslint.config.mjs`, and any new
+  error is a regression. `pnpm run lint` is the raw view (errors now, not
+  just warnings, for the four former debt rules).
 - **Catalog-validator constraint (since 1.7.29):** the Obsidian catalog
   validator rejects any source-level `eslint-disable` of
   `@typescript-eslint/no-deprecated` ("Disabling … is not allowed"), so
@@ -336,8 +339,9 @@ official migration guide (Path B):
   `tsconfig.json` (single-occurrence assert; restored in a `finally` — the
   script never calls `process.exit` inside the try, and if the probe is
   killed anyway, `git checkout tsconfig.json` restores it), then drives the
-  ratchet engine (repo flat config + the four force-tracked rules + the two
-  rules parked in 1.7.10, which emit real findings only under SNC) in child
+  ratchet engine (at the 1.7.20 time: repo flat config + the four then
+  force-tracked rules + the two rules parked in 1.7.10, which emit real
+  findings only under SNC — the forced list is gone since 1.7.30) in child
   batches and reports: how much of the frozen `no-unnecessary-condition`
   pool evaporates, what the parked rules would freeze as real debt, every
   other per-file/per-rule drift, and the exact re-freeze preview
@@ -472,20 +476,21 @@ create-command popover switched to a ref effect; `eslint-baseline.json`
 99/41 → **0/0**, `ts-suppressions` 13 → 2; tests 502 → 574 in 63 suites, the first
 jsdom component layer and the CSS presence guard), and the 1.7.29 catalog
 hotfix replaced the only `no-deprecated` disable with a guarded namespace
-access (`src/core/mcp/legacy-sse.ts`, tests → 581 in 65 suites). The
+access (`src/core/mcp/legacy-sse.ts`, tests → 581 in 65 suites), and the
+1.7.30 infra patch enabled the four formerly force-tracked rules
+(`no-unsafe-assignment/member-access/call`, `no-unnecessary-condition`) in
+`eslint.config.mjs` and removed the forced list from the ratchet. The
 1.7.25 hotfix in between fixed the inline-worker blob format (a 1.7.23
 regression: the plugin's worker build defaulted to ESM while the blob is
 started as a classic worker); see `classicWorkerBlobGuard` in
 `esbuild.config.mjs`.
-Remaining phase-3 lint work: the default debt is gone, so the next
-increment is infrastructural — enable the four force-tracked rules in
-`eslint.config.mjs` (their pools are at zero) and remove them from the
-ratchet's forced list, keep `no-deprecated`/`no-inline-styles`/
-`ban-ts-comment` enabled as regular errors (they already are), and
-evaluate `eslint-plugin-obsidianmd` (the catalog review set) as a separate
-tracked increment. Regression cover for the CSS/JSX burn-down now comes
-from `src/styles.test.ts` and the jsdom component suites (see the test
-notes above), not from a frozen baseline.
+Remaining phase-3 lint work: the default debt is gone and, since 1.7.30, all
+rules are on in `eslint.config.mjs` (no forced list in the ratchet, empty
+baseline). What is left on the lint track is the separate
+`eslint-plugin-obsidianmd` evaluation (the catalog review set) as a tracked
+increment. Regression cover for the CSS/JSX burn-down now comes from
+`src/styles.test.ts` and the jsdom component suites (see the test notes
+above), not from a frozen baseline.
 
 ## Roadmap
 

@@ -10,10 +10,12 @@
 //   - eslint-plugin-css-modules and eslint-plugin-neverthrow were listed /
 //     installed but had zero configured rules - dropped along with the
 //     migration (dead config).
-//   - The frozen-debt policy is unchanged: the disabled no-unsafe-* /
-//     promise rules are force-tracked by scripts/lint-ratchet.mjs against
-//     eslint-baseline.json; enable a rule here only when its baseline
-//     counters reach zero (MAINTAINING.md, "Lint gate").
+//   - The frozen-debt policy: eslint-baseline.json freezes error debt per
+//     file/rule; enable a rule here only when its baseline counters reach
+//     zero (MAINTAINING.md, "Lint gate"). Since 1.7.30 the baseline is empty
+//     and no rule is force-tracked off: the four rules that used to be
+//     parked (no-unsafe-assignment/member-access/call,
+//     no-unnecessary-condition) are regular 'error' entries below.
 import js from '@eslint/js'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
@@ -101,12 +103,15 @@ export default tseslint.config(
 			// remains the preferred fix everywhere else.
 			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
 
-			// frozen debt: force-tracked by scripts/lint-ratchet.mjs against
-			// eslint-baseline.json - enable here only at zero counters
-			'@typescript-eslint/no-unsafe-assignment': 'off',
-			'@typescript-eslint/no-unsafe-member-access': 'off',
-			'@typescript-eslint/no-unsafe-call': 'off',
-			'@typescript-eslint/no-unnecessary-condition': 'off',
+			// graduated in 1.7.30: these four were parked at 'off' and
+			// force-tracked by scripts/lint-ratchet.mjs while their pools were
+			// frozen; the 1.7.24/1.7.26 burn-downs and the 1.7.28 empty baseline
+			// brought them to zero, so they are regular errors now (the forced
+			// list in the ratchet is gone).
+			'@typescript-eslint/no-unsafe-assignment': 'error',
+			'@typescript-eslint/no-unsafe-member-access': 'error',
+			'@typescript-eslint/no-unsafe-call': 'error',
+			'@typescript-eslint/no-unnecessary-condition': 'error',
 
 			// re-enabled in 1.7.21 together with the strictNullChecks flip
 			// (parked in 1.7.10: without the flag both emitted only "This rule
