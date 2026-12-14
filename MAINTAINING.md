@@ -119,6 +119,17 @@ Notes:
   `initialize` call instead of an any-typed property. Note the toolbar's
   lucide copy icon is also an `<svg>`: target the diagram as
   `svg:not(.lucide)`.
+- `CreateCommandPopoverPlugin.test.tsx` covers the selection-driven popover
+  with real `Selection`/`Range` objects (non-collapsed, collapsed, outside the
+  editor, empty client rects) plus stubbed `Range.getClientRects`,
+  `getBoundingClientRect` and `offsetWidth` — jsdom has no layout, so the
+  ref-effect's `top`/`left` are asserted against `computePopoverPosition`
+  (including the left-edge clamp), and scroll / text-content listeners are
+  exercised to re-position and hide it. `@lexical/react/LexicalComposerContext`,
+  `lexical` and `@lexical/clipboard` are mocked through lazy `mock*`-prefixed
+  factories; the click path asserts the nodes from
+  `$generateJSONFromSelectedNodes` reach `onCreateCommand` and that unmount
+  calls the registered disposers.
 
 ## Release checklist
 
