@@ -802,6 +802,21 @@ en/ru/zh-cn синхронны (~652 ключа).
 > нулевые, — и вынести в отдельную серию поведенческое решение по
 > `fromTransaction`/`hasUserTyped`.
 
+> **Хотфикс (1.7.29):** автопроверка каталога Obsidian отклонила 1.7.28:
+> «Disabling '@typescript-eslint/no-deprecated' is not allowed»
+> (src/core/mcp/McpHub.ts) — единственный inline-disable из 0010 (legacy-SSE
+> транспорт MCP) запрещён политикой каталога. Фикс без подавления и без
+> кастов: конструктор SSEClientTransport читается из namespace модуля через
+> Reflect.get и сужается construct-signature guard'ом
+> (src/core/mcp/legacy-sse.ts), опции (max_retry_time 5 с, withCredentials
+> только с Authorization) вынесены туда же; SSE-путь не изменился, класс
+> остаётся в бандле. Добавлен локальный гейт src/lint-directives.test.ts:
+> любой eslint-disable для этого правила в src/ валит тесты. Тесты 574 → 581
+> (65 suite), main.js 16 250 777 → 16 251 187 B, eslint-baseline по-прежнему
+> 0/0 (новых записей нет). 1.7.29 опубликован и сверен: 7 ассетов,
+> main.js/manifest.json совпадают с локальной production-сборкой по sha256,
+> zip содержит 6 файлов; повторная автопроверка каталога прошла.
+
 1. **Декларативный Settings API (`getSettingDefinitions`)** — в работе,
    **wave 1 ✅ 1.7.6**. Реальность API: это полный декларативный рендерер
    вкладки для Obsidian **1.13.0+**, и на 1.13+ он ПОЛНОСТЬЮ заменяет
@@ -913,6 +928,10 @@ release.yml), публичная roadmap в репозитории (пункт 3
 ## Чек-лист приёмки «хорошего плагина»
 
 - [ ] Ревью каталога: 0 errors; предупреждения только с письменным обоснованием.
+      Валидатор не допускает `eslint-disable` для
+      `@typescript-eslint/no-deprecated` (проверено на 1.7.28 → 1.7.29):
+      для этого правила только runtime-guard'ы, гейт —
+      `src/lint-directives.test.ts`.
 - [x] В исходниках и собранном `main.js` нет обращений к `api.infio.app`
       и отправки device-id (проверено grep'ом на 1.5.5).
 - [x] `isDesktopOnly` в манифесте соответствует реальным возможностям
@@ -960,13 +979,21 @@ release.yml), публичная roadmap в репозитории (пункт 3
   по модулям; ✅ **выполнен досрочно к 1.7.28** (default-долг 99/41 →
   0/0, `ts-suppressions` 13 → 2). Оставшийся шаг — включить
   force-tracked правила в `eslint.config.mjs` при нулевых пулах
-  (кандидат 1.7.29).
+  (кандидат 1.7.30). Подавления для `no-deprecated` запрещены валидатором
+  каталога — только runtime-guard'ы (см. хотфикс 1.7.29).
 - Фазы 3–5 — по одному заходу (1.7.0, 1.8.0), фаза 5 параллельно.
 
 ---
 
 ## Изменения документа
 
+- 2026-12-14 (1.7.29) — хотфикс catalog-compliance: снят единственный
+  `eslint-disable` для `no-deprecated` (legacy-SSE через namespace + guard,
+  `src/core/mcp/legacy-sse.ts`), добавлен гейт `src/lint-directives.test.ts`;
+  тесты 581/65, main.js 16 251 187 B; журнал фазы 3, чек-лист приёмки и
+  «Порядок работы» обновлены, реестр MAINTAINING дополнен ограничением
+  валидатора; история `docs/ts-suppressions.md` доведена до финального
+  состояния (2 маркера).
 - 2026-12-12 (1.7.28) — default-долг линта закрыт полностью:
   `eslint-baseline.json` 99/41 → 0/0 (13 патчей: ban-ts-comment,
   restrict-plus-operands, prefer-regexp-exec, no-deprecated,

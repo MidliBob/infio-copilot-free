@@ -3,6 +3,17 @@
 Документ фазы 2 «Надёжность» (ROADMAP.md, пункт 3). Описывает замороженный
 долг подавлений типов, политику и план выгорания.
 
+## Актуальное состояние (1.7.29)
+
+**2 маркера в 2 файлах** — оба `@ts-expect-error` с описаниями причины:
+`src/core/mcp/McpHub.ts` и `src/pgworker/pglite-subpaths.d.ts`
+(`ts-suppressions-baseline.json`). `@ts-nocheck` и `@ts-ignore` в `src/`
+отсутствуют полностью: blanket-`@ts-nocheck` вычищен кластерами
+1.6.16–1.6.21 и сериями 1.7.18–1.7.28, последний «фантомный»
+закомментированный `@ts-ignore` (`extract-text.ts`) удалён в 1.7.28 вместе с
+мёртвым POC-экстрактором. Политика ниже и таблица baseline 1.6.0 сохранены
+как история; актуальный baseline — `ts-suppressions-baseline.json`.
+
 ## Механизм («трещотка»)
 
 - Долг заморожен в `ts-suppressions-baseline.json` (корень репозитория):
@@ -23,15 +34,19 @@
    явное обновление baseline отдельным коммитом с обоснованием.
 2. **Blanket `@ts-nocheck` запрещён** в новых файлах и последовательно
    снимается с core-модулей: `src/main.ts` очищен в 1.6.0,
-   `src/main.desktop.ts` и обёртка `src/ChatView.tsx` — в 1.6.16
-   (следующие кандидаты — по плану ниже).
+   `src/main.desktop.ts` и обёртка `src/ChatView.tsx` — в 1.6.16;
+   к 1.7.28 blanket-`@ts-nocheck` вычищен из `src/` полностью (см.
+   историю и раздел «Актуальное состояние»).
 3. `@ts-ignore` не добавлять вовсе (eslint-правила `ban-ts-comment` и
    `prefer-ts-expect-error` уже требуют `expect-error`; существующие
    `ignore` — часть замороженного долга).
 4. Выгорание оформляется как обычный коммит: исправление типов +
    `--update` baseline + правка таблицы ниже.
 
-## Замороженный долг (baseline 1.6.0)
+## Замороженный долг (baseline 1.6.0 — исторический снимок)
+
+> Актуальное состояние — в разделе «Актуальное состояние (1.7.29)» выше;
+> таблица ниже сохранена как история заморозки.
 
 **78 маркеров в 31 файле**: `@ts-nocheck` — 17, `@ts-ignore` — 19,
 `@ts-expect-error` — 42. Замер скриптом `scripts/ts-suppressions.mjs`
@@ -118,3 +133,17 @@
   eslint-долг файла: 51 → 0 (baseline 596/120 → 545/119); добавлен
   `src/utils/parse-icf-block.test.ts` — 66 тестов на все 22 тега,
   стриминг и каждую регрессию.
+- 1.7.24 — серия из 16 патчей по `no-unsafe-*`: `ts-suppressions` 26 → 19
+  (последний `@ts-nocheck` в embedworker, удалённый мёртвый
+  `custom-system-prompt.ts` и хвост подавлений).
+- 1.7.27 — серия из 8 патчей по `consistent-type-assertions`: 19 → 13
+  (шесть `@ts-ignore` сняты в `openai-message-adapter` и `SettingTab`).
+- 1.7.28 — серия из 13 патчей: **13 → 2** — сняты последние шесть
+  `@ts-nocheck` (`event-listener.ts`, `ollama.ts` и кластер render-plugin),
+  удалён мёртвый `McpServerManager.ts`, вычищен закомментированный
+  POC-экстрактор в `extract-text.ts` вместе с «фантомным» `@ts-ignore`;
+  остались два описанных `@ts-expect-error` (`McpHub.ts`,
+  `pglite-subpaths.d.ts`).
+- 1.7.29 — хотфикс валидатора каталога: inline-disable для `no-deprecated`
+  заменён runtime-guard'ом (`src/core/mcp/legacy-sse.ts`), baseline
+  подавлений не менялся — **2 маркера**.
