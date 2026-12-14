@@ -89,6 +89,17 @@ Notes:
   `src/utils/__mocks__/logger.ts` - and then assert on
   `jest.mocked(logger).error/warn/info`. A diagnostic that is printed instead of
   asserted on is a diagnostic nobody checks.
+- Tests run in parallel: `jest.config.js` pins `maxWorkers: '50%'` (4 workers on
+  a 4-core/8-thread dev box, 2 on the 4-vCPU CI runner). The old
+  `--runInBand`-only rule was a workaround for the constrained 1 GB sandbox
+  (jest-worker failed there with EPERM) and is obsolete on a normal machine.
+  Measured on the dev box (Ryzen 5 2400G, 11.4 GB RAM, warm ts-jest cache):
+  `--runInBand` 7.5 s wall / ~10% CPU / 0.4 GB node RSS; 4 workers 5.5 s /
+  ~65% CPU / 0.95 GB RSS; cold cache 10.5 s vs 8.8 s. Keep `--runInBand` for
+  debugging or low-RAM boxes only. Do not switch ts-jest to
+  `isolatedModules: true`: it measured the same (~5.7 s) - the cost is module
+  loading, not type-checking, and type-checking is `tsc`'s job in the gates
+  (`pnpm run type:check` / CI).
 - Component suites opt into jsdom per file with a `/** @jest-environment jsdom */`
   docblock (everything else stays on `testEnvironment: 'node'`). `jest.setup.js`
   sets `IS_REACT_ACT_ENVIRONMENT` for React 18 `act`, and

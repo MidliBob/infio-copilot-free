@@ -987,6 +987,11 @@ release.yml), публичная roadmap в репозитории (пункт 3
 
 ## Изменения документа
 
+- 2026-12-14 (тестовая инфраструктура) — `jest.config.js`: `maxWorkers: '50%'`
+  (4 воркера на 4c/8t, 2 на CI); ограничение «только `--runInBand`» снято —
+  оно было нужно лишь слабой песочнице (EPERM в jest-worker). Замеры и
+  рекомендации (включая «не включать `isolatedModules`») — в MAINTAINING.md,
+  раздел Tests.
 - 2026-12-14 (1.7.29) — хотфикс catalog-compliance: снят единственный
   `eslint-disable` для `no-deprecated` (legacy-SSE через namespace + guard,
   `src/core/mcp/legacy-sse.ts`), добавлен гейт `src/lint-directives.test.ts`;
