@@ -39,7 +39,7 @@
  *                                                     INTERNAL child mode
  *
  * Memory: on small machines run
- *   NODE_OPTIONS=--max-old-space-size=950 node scripts/snc-probe.mjs
+ *   NODE_OPTIONS=--max-old-space-size=4096 node scripts/snc-probe.mjs
  * (the option applies to the children as well); the tsc side needs a similar
  * heap under SNC. The ESLint side spawns one child per batch, each child
  * builds exactly one TypeScript program, like lint-ratchet's --batch mode.
@@ -233,7 +233,7 @@ function runEslintProbe(args) {
 				childFailure =
 					`snc-probe: child lint process failed (exit ${child.status}, signal ${child.signal ?? 'none'}) ` +
 					`on batch ${done + 1}/${batches}:\n  ${chunk.map((f) => basename(f)).join(', ')}\n` +
-					'Retry with a smaller --batch, or raise the heap: NODE_OPTIONS=--max-old-space-size=950'
+					'Retry with a smaller --batch, or raise the heap: NODE_OPTIONS=--max-old-space-size=4096'
 				break
 			}
 			mergeCounts(counts, JSON.parse(readFileSync(outPath, 'utf8')))
