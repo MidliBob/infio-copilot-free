@@ -1,5 +1,5 @@
 import * as Handlebars from "handlebars";
-import { Result, err, ok } from "neverthrow";
+import { Result, ok } from "neverthrow";
 
 import { FewShotExample } from "../../settings/versions";
 import { LLMModel } from "../../types/llm/model";
@@ -8,6 +8,7 @@ import { InfioSettings } from "../../types/settings";
 import LLMManager from '../llm/manager';
 import { streamChatWithBreaker } from '../../utils/llm-circuit';
 
+import { checkAgainstGuardRails, extractAnswerFromChainOfThoughts } from "./answer-extraction";
 import Context from "./context-detection";
 import RemoveCodeIndicators from "./post-processors/remove-code-indicators";
 import RemoveMathIndicators from "./post-processors/remove-math-indicators";
@@ -57,7 +58,6 @@ class LLMClient {
 			messages: messages,
 			stream: true,
 		})
-		// eslint-disable-next-line no-inner-declarations -- helper stays local to its branch
 		async function* streamResponse(): AsyncIterable<string> {
 			for await (const chunk of stream) {
 				const content = chunk.choices[0].delta.content;
@@ -196,13 +196,16 @@ class AutoComplete implements AutocompleteService {
 			logger.debug("Copilot response:\n", result.value);
 		}
 
-		result = this.extractAnswerFromChainOfThoughts(result);
+		result = extractAnswerFromChainOfThoughts(result, this.removePreAnswerGenerationRegex);
+		if (this.debugMode && result.isOk()) {
+			logger.debug("Copilot answer:\n", result.value);
+		}
 
 		for (const postProcessor of this.postProcessors) {
 			result = result.map((r) => postProcessor.process(prefix, suffix, r, context));
 		}
 
-		result = this.checkAgainstGuardRails(result);
+		result = checkAgainstGuardRails(result);
 
 		return result;
 	}
@@ -234,38 +237,6 @@ class AutoComplete implements AutocompleteService {
 		}
 		return this.systemMessage + "\n\n" + "The <mask/> is located in a task list. Your answer must include one or more (sub)tasks that are logical given the other tasks and the surrounding text.";
 
-	}
-
-	private extractAnswerFromChainOfThoughts(
-		result: Result<string, Error>
-	): Result<string, Error> {
-		if (result.isErr()) {
-			return result;
-		}
-		const chainOfThoughts = result.value;
-
-		const regex = new RegExp(this.removePreAnswerGenerationRegex, "gm");
-		const match = regex.exec(chainOfThoughts);
-		if (match === null) {
-			return err(new Error("No match found"));
-		}
-		return ok(chainOfThoughts.replace(regex, ""));
-	}
-
-	private checkAgainstGuardRails(
-		result: Result<string, Error>
-	): Result<string, Error> {
-		if (result.isErr()) {
-			return result;
-		}
-		if (result.value.length === 0) {
-			return err(new Error("Empty result"));
-		}
-		if (result.value.contains("<mask/>")) {
-			return err(new Error("Mask in result"));
-		}
-
-		return result;
 	}
 }
 
