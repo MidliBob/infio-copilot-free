@@ -109,6 +109,16 @@ Notes:
   absence of inline styles), and pair any class rename/move with
   `src/styles.test.ts`, which checks both that the rule exists in `styles.css`
   and that a component still uses the class.
+- `MermaidBlock.test.tsx` covers the debounced diagram render (success, error
+  message + source toggle, non-Error rejection fallback, light/dark theme, click
+  → preview tab, toolbar copy). It mocks `mermaid`, `PreviewView` (extends the
+  Obsidian `View`), and the App/DarkMode contexts through lazy `mock*`-prefixed
+  bindings; the 500 ms debounce runs under fake timers
+  (`jest.advanceTimersByTime` + microtask flush). Mermaid types
+  `themeVariables` as `any`, so theme assertions read the serialized
+  `initialize` call instead of an any-typed property. Note the toolbar's
+  lucide copy icon is also an `<svg>`: target the diagram as
+  `svg:not(.lucide)`.
 
 ## Release checklist
 
