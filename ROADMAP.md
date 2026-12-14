@@ -822,8 +822,13 @@ en/ru/zh-cn синхронны (~652 ключа).
 > 4c/8t; `--runInBand` больше не обязателен — патч 0002), включены четыре
 > бывших force-tracked правила (`no-unsafe-assignment/member-access/call`,
 > `no-unnecessary-condition`) в `eslint.config.mjs`, forced-список из
-> `scripts/lint-ratchet.mjs` удалён, baseline остался 0/0 (патч 0003).
-> Релиз 1.7.30 ещё не выпущен.
+> `scripts/lint-ratchet.mjs` удалён, baseline остался 0/0 (патч 0003);
+> поведенческий фикс автокомплита `fromTransaction`/`hasUserTyped`
+> (вариант B): `fromTransaction` возвращает самое специфичное событие,
+> предикаты `DocumentChanges` переведены на семейства
+> (`isTyping`/`isDelete`/`isCursorMoved`) и стандартные `some`/`includes`
+> вместо Obsidian-патча `Array.prototype.contains`, тесты 581 → 593
+> (патч 0004). Релиз 1.7.30 ещё не выпущен.
 
 1. **Декларативный Settings API (`getSettingDefinitions`)** — в работе,
    **wave 1 ✅ 1.7.6**. Реальность API: это полный декларативный рендерер
@@ -978,11 +983,12 @@ release.yml), публичная roadmap в репозитории (пункт 3
   99/41 → **0/0**, ts-suppressions 13 → 2, тесты 502 → 574 (63 suite,
   впервые jsdom-слой + CSS-guard); в 1.7.30 включены и последние
   force-tracked правила (baseline пуст, forced-список ratchet удалён),
-  тесты 581/65, jest на параллельных воркерах. Ближайшие цели:
-  `eslint-plugin-obsidianmd` отдельным инкрементом, поведенческое решение
-  по `fromTransaction`/`hasUserTyped`, jsdom-волна 2 (MermaidBlock,
-  поповер). Кластеры захода 3 (фаза 2) продолжаются параллельно
-  чередованием.
+  тесты 593/65, jest на параллельных воркерах; поведенческое решение по
+  `fromTransaction`/`hasUserTyped` ✅ принято в 1.7.30 (вариант B:
+  самое специфичное событие + предикаты по семействам). Ближайшие цели:
+  `eslint-plugin-obsidianmd` отдельным инкрементом, jsdom-волна 2
+  (MermaidBlock, поповер). Кластеры захода 3 (фаза 2) продолжаются
+  параллельно чередованием.
 - Фаза 1 — спайк 1.0 (~1 неделя, можно параллельно с любой фазой, нужны
   реальные устройства) → фиксация скоупа → два захода (паритет, затем
   on-device AI) → 2.0.0.
@@ -998,6 +1004,12 @@ release.yml), публичная roadmap в репозитории (пункт 3
 
 ## Изменения документа
 
+- 2026-12-14 (1.7.30, автокомплит) — вариант B по
+  `fromTransaction`/`hasUserTyped`: `fromTransaction` возвращает самое
+  специфичное событие (кандидаты сортируются по длине), `DocumentChanges`
+  использует семейства `isTyping`/`isDelete`/`isCursorMoved` и стандартные
+  `some`/`includes` вместо Obsidian-патча `Array.prototype.contains`;
+  тесты 581 → 593. Обновлены журнал подготовки 1.7.30 и «Порядок работы».
 - 2026-12-14 (1.7.30, линт-инфраструктура) — четыре бывших force-tracked
   правила (`no-unsafe-assignment/member-access/call`,
   `no-unnecessary-condition`) включены в `eslint.config.mjs`;

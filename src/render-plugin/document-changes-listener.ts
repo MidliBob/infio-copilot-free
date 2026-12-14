@@ -1,7 +1,14 @@
 import { EditorState } from "@codemirror/state";
 import { ViewPlugin, ViewUpdate } from "@codemirror/view";
 
-import UserEvent, { fromTransaction, isDelete } from "./user-event";
+import UserEvent, {
+	fromTransaction,
+	hasCursorMoveEvent,
+	hasDeleteEvent,
+	hasRedoEvent,
+	hasTypingEvent,
+	hasUndoEvent,
+} from "./user-event";
 
 export class DocumentChanges {
 	private update: ViewUpdate;
@@ -20,25 +27,19 @@ export class DocumentChanges {
 	}
 
 	public hasUserTyped(): boolean {
-		const userEvents = this.getUserEvents();
-		return userEvents.contains(UserEvent.INPUT_TYPE);
+		return hasTypingEvent(this.getUserEvents());
 	}
 
 	public hasUserUndone(): boolean {
-		const userEvents = this.getUserEvents();
-		return userEvents.contains(UserEvent.UNDO);
+		return hasUndoEvent(this.getUserEvents());
 	}
 
 	public hasUserRedone(): boolean {
-		const userEvents = this.getUserEvents();
-		return userEvents.contains(UserEvent.REDO);
+		return hasRedoEvent(this.getUserEvents());
 	}
 
 	public hasUserDeleted(): boolean {
-		const userEvents = this.getUserEvents();
-		return (
-			userEvents.filter((event) => isDelete(event)).length > 0
-		);
+		return hasDeleteEvent(this.getUserEvents());
 	}
 
 	public hasDocChanged(): boolean {
@@ -50,7 +51,7 @@ export class DocumentChanges {
 	}
 
 	public hasCursorMoved(): boolean {
-		return this.getUserEvents().contains(UserEvent.CURSOR_MOVED);
+		return hasCursorMoveEvent(this.getUserEvents());
 	}
 
 	public getUserEvents(): UserEvent[] {
